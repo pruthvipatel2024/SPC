@@ -1,18 +1,20 @@
+import Link from 'next/link'
 import { MessageCircle } from 'lucide-react'
 import { InstagramIcon, FacebookIcon, YoutubeIcon } from '@/components/social-icons'
 import { org } from '@/lib/content'
 import { Wordmark } from '@/components/logo'
 
 const footerNav = [
-  { label: 'About', href: '#about' },
-  { label: 'Our Work', href: '#work' },
-  { label: 'Impact', href: '#journey' },
-  { label: 'Video Stories', href: '#stories' },
-  { label: 'Gallery', href: '#gallery' },
-  { label: 'Media & News', href: '#news' },
-  { label: 'Volunteer', href: '#volunteer' },
-  { label: 'Donate', href: '#donate' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Home', href: '/' },
+  { label: 'About Us', href: '/about' },
+  { label: 'Our Work', href: '/our-work' },
+  { label: 'Impact & Journey', href: '/impact' },
+  { label: 'Video Stories', href: '/stories' },
+  { label: 'Photo Gallery', href: '/gallery' },
+  { label: 'Media & News', href: '/news' },
+  { label: 'Volunteer', href: '/volunteer' },
+  { label: 'Donate & Support', href: '/donate' },
+  { label: 'Contact & Location', href: '/contact' },
 ]
 
 const socials = [
@@ -28,9 +30,9 @@ export function SiteFooter() {
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.5fr_1fr_1fr]">
           <div>
-            <div className="rounded-xl bg-background/95 p-3 [display:inline-block]">
+            <Link href="/" className="rounded-xl bg-background/95 p-3 [display:inline-block] transition-transform hover:scale-[1.02]">
               <Wordmark />
-            </div>
+            </Link>
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-primary-foreground/75">
               Working toward a Child Beggar-Free Bhavnagar by creating pathways to
               education, dignity and opportunity.
@@ -61,9 +63,12 @@ export function SiteFooter() {
             <ul className="mt-4 grid grid-cols-2 gap-y-2.5 gap-x-6">
               {footerNav.map((link) => (
                 <li key={link.href}>
-                  <a href={link.href} className="text-sm text-primary-foreground/80 transition-colors hover:text-primary-foreground">
+                  <Link
+                    href={link.href}
+                    className="text-sm text-primary-foreground/80 transition-colors hover:text-primary-foreground"
+                  >
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -97,9 +102,9 @@ export function SiteFooter() {
         <div className="mt-14 flex flex-col gap-4 border-t border-primary-foreground/15 pt-6 text-sm text-primary-foreground/60 sm:flex-row sm:items-center sm:justify-between">
           <p>&copy; {new Date().getFullYear()} {org.name}. All rights reserved.</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
-            <a href="#" className="transition-colors hover:text-primary-foreground">Privacy Policy</a>
-            <a href="#" className="transition-colors hover:text-primary-foreground">Terms</a>
-            <a href="#" className="transition-colors hover:text-primary-foreground">Child Safeguarding & Privacy</a>
+            <Link href="/contact" className="transition-colors hover:text-primary-foreground">Field Location & Contact</Link>
+            <Link href="/volunteer" className="transition-colors hover:text-primary-foreground">Join as Volunteer</Link>
+            <Link href="/donate" className="transition-colors hover:text-primary-foreground">Donate</Link>
           </div>
         </div>
       </div>

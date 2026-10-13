@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
 import { AnimatePresence, motion } from 'motion/react'
 import { Menu, X, Heart } from 'lucide-react'
 import { navLinks, org } from '@/lib/content'
@@ -8,11 +10,13 @@ import { Wordmark } from '@/components/logo'
 import { cn } from '@/lib/utils'
 
 export function SiteNav() {
+  const pathname = usePathname()
+  const isHome = pathname === '/'
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    const onScroll = () => setScrolled(window.scrollY > 20)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -25,13 +29,20 @@ export function SiteNav() {
     }
   }, [open])
 
+  // Close mobile drawer on route change
+  useEffect(() => {
+    setOpen(false)
+  }, [pathname])
+
+  const isNavSolid = !isHome || scrolled
+
   return (
     <header className="fixed inset-x-0 top-0 z-50">
       <div
         className={cn(
           'transition-all duration-300',
-          scrolled
-            ? 'border-b border-border/70 bg-background/85 backdrop-blur-md'
+          isNavSolid
+            ? 'border-b border-border/70 bg-background/90 backdrop-blur-md shadow-xs'
             : 'border-b border-transparent bg-transparent',
         )}
       >
@@ -42,36 +53,50 @@ export function SiteNav() {
           )}
           aria-label="Primary"
         >
-          <a href="#top" className="shrink-0" aria-label={`${org.name} home`}>
+          <Link href="/" className="shrink-0" aria-label={`${org.name} home`}>
             <Wordmark />
-          </a>
+          </Link>
 
-          <div className="hidden items-center gap-8 lg:flex">
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm font-medium text-foreground/75 transition-colors hover:text-primary"
-              >
-                {link.label}
-              </a>
-            ))}
+          <div className="hidden items-center gap-7 lg:flex">
+            {navLinks.map((link) => {
+              const isActive = pathname === link.href
+              return (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className={cn(
+                    'relative text-sm font-medium transition-colors hover:text-primary',
+                    isActive ? 'font-semibold text-primary' : 'text-foreground/80',
+                  )}
+                >
+                  {link.label}
+                  {isActive && (
+                    <span className="absolute -bottom-1.5 left-0 right-0 h-0.5 rounded-full bg-primary" />
+                  )}
+                </Link>
+              )
+            })}
           </div>
 
           <div className="hidden items-center gap-3 lg:flex">
-            <a
-              href="#volunteer"
-              className="rounded-full border border-primary/25 px-5 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
+            <Link
+              href="/volunteer"
+              className={cn(
+                'rounded-full border px-5 py-2 text-sm font-semibold transition-colors',
+                pathname === '/volunteer'
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-primary/25 text-primary hover:bg-primary/5',
+              )}
             >
               Volunteer
-            </a>
-            <a
-              href="#donate"
+            </Link>
+            <Link
+              href="/donate"
               className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-sm font-semibold text-accent-foreground shadow-sm transition-transform hover:-translate-y-0.5"
             >
               <Heart className="h-4 w-4" aria-hidden="true" />
               Donate Now
-            </a>
+            </Link>
           </div>
 
           <button
@@ -106,7 +131,9 @@ export function SiteNav() {
               transition={{ type: 'tween', duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="flex items-center justify-between">
-                <Wordmark />
+                <Link href="/" onClick={() => setOpen(false)}>
+                  <Wordmark />
+                </Link>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
@@ -117,35 +144,51 @@ export function SiteNav() {
                 </button>
               </div>
 
-              <div className="mt-10 flex flex-col gap-1">
-                {navLinks.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="border-b border-border/60 py-4 font-serif text-xl text-foreground transition-colors hover:text-primary"
-                  >
-                    {link.label}
-                  </a>
-                ))}
+              <div className="mt-8 flex flex-col gap-1 overflow-y-auto">
+                <Link
+                  href="/"
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    'border-b border-border/60 py-3 font-serif text-lg transition-colors',
+                    pathname === '/' ? 'font-bold text-primary' : 'text-foreground hover:text-primary',
+                  )}
+                >
+                  Home
+                </Link>
+                {navLinks.map((link) => {
+                  const isActive = pathname === link.href
+                  return (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      onClick={() => setOpen(false)}
+                      className={cn(
+                        'border-b border-border/60 py-3 font-serif text-lg transition-colors',
+                        isActive ? 'font-bold text-primary' : 'text-foreground hover:text-primary',
+                      )}
+                    >
+                      {link.label}
+                    </Link>
+                  )
+                })}
               </div>
 
-              <div className="mt-auto flex flex-col gap-3 pt-8">
-                <a
-                  href="#volunteer"
+              <div className="mt-auto flex flex-col gap-3 pt-6">
+                <Link
+                  href="/volunteer"
                   onClick={() => setOpen(false)}
                   className="rounded-full border border-primary/30 px-5 py-3 text-center text-sm font-semibold text-primary"
                 >
                   Volunteer
-                </a>
-                <a
-                  href="#donate"
+                </Link>
+                <Link
+                  href="/donate"
                   onClick={() => setOpen(false)}
                   className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 text-center text-sm font-semibold text-accent-foreground"
                 >
                   <Heart className="h-4 w-4" aria-hidden="true" />
                   Donate Now
-                </a>
+                </Link>
               </div>
             </motion.div>
           </motion.div>

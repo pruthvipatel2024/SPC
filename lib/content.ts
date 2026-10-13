@@ -27,12 +27,13 @@ export const org = {
 }
 
 export const navLinks = [
-  { label: 'About Us', href: '#about' },
-  { label: 'Our Work', href: '#work' },
-  { label: 'Impact', href: '#journey' },
-  { label: 'Video Stories', href: '#stories' },
-  { label: 'Gallery', href: '#gallery' },
-  { label: 'Media & News', href: '#news' },
+  { label: 'About Us', href: '/about' },
+  { label: 'Our Work', href: '/our-work' },
+  { label: 'Impact', href: '/impact' },
+  { label: 'Stories', href: '/stories' },
+  { label: 'Gallery', href: '/gallery' },
+  { label: 'Media & News', href: '/news' },
+  { label: 'Contact', href: '/contact' },
 ]
 
 export type VideoStory = {

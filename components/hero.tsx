@@ -2,6 +2,7 @@
 
 import { useRef } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react'
 import { ArrowRight, ArrowDown } from 'lucide-react'
 import { org } from '@/lib/content'
@@ -69,19 +70,19 @@ export function Hero() {
             transition={{ duration: 0.8, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
             className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center"
           >
-            <a
-              href="#donate"
+            <Link
+              href="/donate"
               className="group inline-flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-accent-foreground shadow-lg transition-transform hover:-translate-y-0.5"
             >
               Support Our Mission
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
-            </a>
-            <a
-              href="#work"
+            </Link>
+            <Link
+              href="/our-work"
               className="inline-flex items-center justify-center gap-2 rounded-full border border-background/40 bg-background/10 px-7 py-3.5 text-sm font-semibold text-background backdrop-blur-sm transition-colors hover:bg-background/20"
             >
               See Our Work
-            </a>
+            </Link>
           </motion.div>
         </div>
 
@@ -89,14 +90,20 @@ export function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 0.6 }}
-          className="mt-14 flex items-center gap-3 lg:absolute lg:bottom-8 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2"
+          className="mt-14 flex items-center lg:absolute lg:bottom-8 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-full border border-background/40 text-background">
-            <ArrowDown className="h-4 w-4" aria-hidden="true" />
-          </span>
-          <span className="text-xs font-medium uppercase tracking-[0.22em] text-background/80">
-            Working for a Child Beggar-Free Bhavnagar
-          </span>
+          <a
+            href="#location"
+            className="group flex items-center gap-3 transition-opacity hover:opacity-100 opacity-90"
+            aria-label="Scroll down to location in Bhavnagar"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-full border border-background/40 text-background transition-transform group-hover:translate-y-0.5">
+              <ArrowDown className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <span className="text-xs font-medium uppercase tracking-[0.22em] text-background/85">
+              Location & Field Operations &bull; Bhavnagar, Gujarat
+            </span>
+          </a>
         </motion.div>
       </div>
     </section>

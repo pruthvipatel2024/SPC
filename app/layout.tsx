@@ -1,6 +1,9 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Inter, Playfair_Display, Noto_Sans_Devanagari } from 'next/font/google'
+import { SiteNav } from '@/components/site-nav'
+import { SiteFooter } from '@/components/site-footer'
+import { MobileDonateBar } from '@/components/mobile-donate-bar'
 import './globals.css'
 
 const inter = Inter({
@@ -108,7 +111,10 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgSchema) }}
         />
+        <SiteNav />
         {children}
+        <SiteFooter />
+        <MobileDonateBar />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
