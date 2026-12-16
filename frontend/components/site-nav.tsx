@@ -39,15 +39,16 @@ export function SiteNav() {
   if (pathname?.startsWith('/admin')) return null
 
   return (
-    <header
-      className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-all duration-300 ease-out',
-        isNavVisible
-          ? 'translate-y-0 opacity-100'
-          : '-translate-y-full opacity-0 pointer-events-none',
-      )}
-      aria-hidden={!isNavVisible}
-    >
+    <>
+      <header
+        className={cn(
+          'fixed inset-x-0 top-0 z-50 transition-all duration-300 ease-out',
+          isNavVisible
+            ? 'translate-y-0 opacity-100'
+            : '-translate-y-full opacity-0 pointer-events-none',
+        )}
+        aria-hidden={!isNavVisible}
+      >
       <div className="border-b border-border/70 bg-background/90 backdrop-blur-md shadow-xs transition-all duration-300">
         <nav
           className={cn(
@@ -112,11 +113,12 @@ export function SiteNav() {
           </button>
         </nav>
       </div>
+      </header>
 
       <AnimatePresence>
         {open && (
           <motion.div
-            className="fixed inset-0 z-50 lg:hidden"
+            className="fixed inset-0 z-[60] lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -197,6 +199,6 @@ export function SiteNav() {
           </motion.div>
         )}
       </AnimatePresence>
-    </header>
+    </>
   )
 }
