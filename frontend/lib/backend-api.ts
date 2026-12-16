@@ -1,10 +1,5 @@
 import { cookies } from 'next/headers'
-import {
-  galleryImages as defaultGalleryImages,
-  videoStories as defaultVideoStories,
-  type GalleryImage,
-  type VideoStory,
-} from '@/lib/content'
+import type { GalleryImage, VideoStory } from '@/lib/content'
 import type {
   PublicAdminUser,
   SiteImages,
@@ -13,11 +8,6 @@ import type {
 } from '@/lib/types'
 
 const BACKEND_URL = (process.env.BACKEND_URL || 'http://127.0.0.1:4000').replace(/\/+$/, '')
-
-const defaultSiteImages: SiteImages = {
-  heroImage: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425045/SPC/images/hero.png',
-  aboutImage: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425046/SPC/images/about.png',
-}
 
 async function getCookieHeader(): Promise<string> {
   const cookieStore = await cookies()
@@ -31,6 +21,7 @@ export async function fetchPublicContent(): Promise<{
   videos: VideoStory[]
   gallery: GalleryImage[]
   siteImages: SiteImages
+  backendConnected: boolean
 }> {
   try {
     const res = await fetch(`${BACKEND_URL}/api/content`, { cache: 'no-store' })
@@ -41,15 +32,17 @@ export async function fetchPublicContent(): Promise<{
       siteImages?: SiteImages
     }
     return {
-      videos: Array.isArray(data.videos) ? data.videos : defaultVideoStories,
-      gallery: Array.isArray(data.gallery) ? data.gallery : defaultGalleryImages,
-      siteImages: data.siteImages || defaultSiteImages,
+      videos: Array.isArray(data.videos) ? data.videos : [],
+      gallery: Array.isArray(data.gallery) ? data.gallery : [],
+      siteImages: data.siteImages || { heroImage: '', aboutImage: '' },
+      backendConnected: true,
     }
   } catch {
     return {
-      videos: defaultVideoStories,
-      gallery: defaultGalleryImages,
-      siteImages: defaultSiteImages,
+      videos: [],
+      gallery: [],
+      siteImages: { heroImage: '', aboutImage: '' },
+      backendConnected: false,
     }
   }
 }

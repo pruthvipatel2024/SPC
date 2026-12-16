@@ -7,7 +7,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react'
 import { ArrowRight, ArrowDown } from 'lucide-react'
 import { org } from '@/lib/content'
 
-export function Hero({ heroImage = 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425045/SPC/images/hero.png' }: { heroImage?: string }) {
+export function Hero({ heroImage = '' }: { heroImage?: string }) {
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll({
@@ -19,15 +19,17 @@ export function Hero({ heroImage = 'https://res.cloudinary.com/tq2wjk5s/image/up
 
   return (
     <section ref={ref} id="top" className="relative min-h-[100svh] w-full overflow-hidden">
-      <motion.div style={{ y: imageY, scale: imageScale }} className="absolute inset-0">
-        <Image
-          src={heroImage}
-          alt="Children learning together with the support of Shree Padm Charitable Trust in Bhavnagar"
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
+      <motion.div style={{ y: imageY, scale: imageScale }} className="absolute inset-0 bg-primary">
+        {heroImage && (
+          <Image
+            src={heroImage}
+            alt="Children learning together with the support of Shree Padm Charitable Trust in Bhavnagar"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover"
+          />
+        )}
       </motion.div>
 
       {/* Editorial dark wash for legibility */}

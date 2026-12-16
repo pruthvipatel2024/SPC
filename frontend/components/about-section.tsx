@@ -2,19 +2,21 @@
   import { values } from '@/lib/content'
   import { Reveal, Stagger, StaggerItem } from '@/components/reveal'
 
-  export function AboutSection({ aboutImage = 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425046/SPC/images/about.png' }: { aboutImage?: string }) {
+  export function AboutSection({ aboutImage = '' }: { aboutImage?: string }) {
     return (
       <section id="about" className="scroll-mt-20 bg-background">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:gap-16">
           <Reveal className="relative">
-            <div className="relative aspect-4/5 overflow-hidden rounded-3xl">
-              <Image
-                src={aboutImage}
-                alt="Volunteers of Shree Padm Charitable Trust teaching children in an outdoor community setting"
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
+            <div className="relative aspect-4/5 overflow-hidden rounded-3xl bg-secondary/40">
+              {aboutImage && (
+                <Image
+                  src={aboutImage}
+                  alt="Volunteers of Shree Padm Charitable Trust teaching children in an outdoor community setting"
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              )}
             </div>
             <div className="absolute -bottom-6 -right-2 hidden max-w-[15rem] rounded-2xl border border-border bg-background p-5 shadow-xl sm:block lg:-right-6">
               <p className="font-serif text-lg leading-snug text-primary text-balance">

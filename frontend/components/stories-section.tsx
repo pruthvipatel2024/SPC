@@ -13,16 +13,16 @@ import {
   RotateCcw,
   MapPin,
 } from 'lucide-react'
-import { videoStories, type VideoStory } from '@/lib/content'
+import { type VideoStory } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
 import { cn } from '@/lib/utils'
 
 export function StoriesSection({
-  initialStories = videoStories,
+  initialStories = [],
 }: {
   initialStories?: VideoStory[]
 }) {
-  const stories = initialStories.length > 0 ? initialStories : videoStories
+  const stories = initialStories
   const [selectedStoryIndex, setSelectedStoryIndex] = useState(0)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
@@ -35,7 +35,25 @@ export function StoriesSection({
   const videoRef = useRef<HTMLVideoElement>(null)
   const containerRef = useRef<HTMLDivElement>(null)
 
-  const currentStory: VideoStory = stories[selectedStoryIndex] || stories[0]
+  const currentStory: VideoStory | undefined = stories[selectedStoryIndex] || stories[0]
+
+  if (!currentStory) {
+    return (
+      <section id="stories" className="scroll-mt-20 bg-[#141d1b] py-24 text-background">
+        <div className="mx-auto max-w-3xl px-5 text-center sm:px-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent">
+            Video Stories
+          </p>
+          <h2 className="mt-3 font-serif text-3xl text-balance">
+            Stories will appear once connected to the backend.
+          </h2>
+          <p className="mt-3 text-sm text-background/70">
+            Video stories are loaded dynamically from the backend database.
+          </p>
+        </div>
+      </section>
+    )
+  }
 
   // Switch story selection
   const handleSelectStory = (index: number) => {

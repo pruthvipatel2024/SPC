@@ -13,16 +13,16 @@ import {
   Pause,
   Layers,
 } from 'lucide-react'
-import { galleryImages, galleryFilters, type GalleryImage } from '@/lib/content'
+import { galleryFilters, type GalleryImage } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
 import { cn } from '@/lib/utils'
 
 export function GallerySection({
-  initialImages = galleryImages,
+  initialImages = [],
 }: {
   initialImages?: GalleryImage[]
 }) {
-  const images = initialImages.length > 0 ? initialImages : galleryImages
+  const images = initialImages
   const categories = useMemo(() => {
     const set = new Set(galleryFilters)
     for (const img of images) {
@@ -93,7 +93,24 @@ export function GallerySection({
   // Images to display in the grid: either all or first 8 with view more button
   const displayGridImages = showAllGrid || filter !== 'All' ? filtered : filtered.slice(0, 8)
 
-  const currentSpotlight: GalleryImage = filtered[spotlightIndex] || filtered[0] || images[0]
+  const currentSpotlight: GalleryImage | undefined =
+    filtered[spotlightIndex] || filtered[0] || images[0]
+
+  if (images.length === 0 || !currentSpotlight) {
+    return (
+      <section id="gallery" className="scroll-mt-20 bg-background py-24">
+        <div className="mx-auto max-w-3xl px-5 text-center sm:px-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.24em] text-accent">Gallery</p>
+          <h2 className="mt-3 font-serif text-3xl text-foreground">
+            Gallery photos will appear once connected to the backend.
+          </h2>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Photos are loaded dynamically from the backend database.
+          </p>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section id="gallery" className="scroll-mt-20 bg-background py-24">
