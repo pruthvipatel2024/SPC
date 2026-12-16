@@ -1,5 +1,6 @@
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { MapPin, Phone, Mail, MessageCircle, ExternalLink, Clock, ShieldCheck, ArrowRight } from 'lucide-react'
 import { InstagramIcon } from '@/components/social-icons'
@@ -7,6 +8,8 @@ import { org } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
 
 export function HomeLocationSection() {
+  const [mapLoaded, setMapLoaded] = useState(false)
+
   return (
     <section id="location" className="scroll-mt-20 border-t border-border bg-background py-24 sm:py-28">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -184,13 +187,35 @@ export function HomeLocationSection() {
                   </span>
                 </div>
 
-                <iframe
-                  title="Interactive Map of Shree Padm Charitable Trust Operations in Bhavnagar, Gujarat"
-                  src={`https://www.google.com/maps?q=${encodeURIComponent(org.mapQuery)}&output=embed`}
-                  className="h-[460px] w-full sm:h-[540px]"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
+                {mapLoaded ? (
+                  <iframe
+                    title="Interactive Map of Shree Padm Charitable Trust Operations in Bhavnagar, Gujarat"
+                    src={`https://www.google.com/maps?q=${encodeURIComponent(org.mapQuery)}&output=embed`}
+                    className="h-[460px] w-full sm:h-[540px]"
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                  />
+                ) : (
+                  <div className="relative flex h-[460px] w-full flex-col items-center justify-center bg-gradient-to-br from-secondary/50 via-background to-primary/10 px-6 text-center sm:h-[540px]">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/12 text-primary shadow-xs">
+                      <MapPin className="h-8 w-8" aria-hidden="true" />
+                    </div>
+                    <h3 className="mt-5 font-serif text-2xl font-medium text-foreground">
+                      Bhavnagar, Gujarat, India
+                    </h3>
+                    <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+                      21.7645° N, 72.1519° E &bull; Active field operations across city intersections, transit points, and community learning centers.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setMapLoaded(true)}
+                      className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-xs font-semibold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5"
+                    >
+                      <MapPin className="h-4 w-4" aria-hidden="true" />
+                      Load Interactive Map
+                    </button>
+                  </div>
+                )}
 
                 <div className="border-t border-border bg-background/95 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-muted-foreground">
                   <span className="flex items-center gap-1.5">

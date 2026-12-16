@@ -57,9 +57,9 @@
   --muted: oklch(0.94 0.016 80);
   --muted-foreground: oklch(0.5 0.022 62);
 
-  /* Muted terracotta / saffron accent */
-  --accent: oklch(0.63 0.135 48);
-  --accent-foreground: oklch(0.98 0.012 83);
+  /* Muted terracotta / saffron accent (WCAG AA >= 4.5:1 with accent-foreground) */
+  --accent: oklch(0.53 0.145 45);
+  --accent-foreground: oklch(0.99 0.005 83);
 
   --destructive: oklch(0.577 0.19 27);
 
