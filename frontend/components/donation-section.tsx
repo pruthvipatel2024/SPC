@@ -4,11 +4,14 @@ import { useState } from 'react'
 import { Heart, ShieldCheck, ReceiptText, Info } from 'lucide-react'
 import { donationTiers, org } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
+import { FieldError, FormBanner } from '@/components/ui/form-feedback'
 import { cn } from '@/lib/utils'
 
 export function DonationSection() {
   const [selected, setSelected] = useState<number | null>(1000)
   const [custom, setCustom] = useState('')
+  const [notice, setNotice] = useState<string | null>(null)
+  const [amountError, setAmountError] = useState<string | undefined>()
 
   const amount = custom ? Number(custom) : selected
 
@@ -61,6 +64,8 @@ export function DonationSection() {
                   onClick={() => {
                     setSelected(tier.amount)
                     setCustom('')
+                    setAmountError(undefined)
+                    setNotice(null)
                   }}
                   className={cn(
                     'rounded-2xl border p-4 text-left transition-colors',
@@ -90,26 +95,36 @@ export function DonationSection() {
                   onChange={(e) => {
                     setCustom(e.target.value)
                     setSelected(null)
+                    setAmountError(undefined)
+                    setNotice(null)
                   }}
                   placeholder="Enter amount"
                   className="w-full bg-transparent px-2 py-3 text-sm outline-none"
                 />
               </div>
+              <FieldError message={amountError} />
             </div>
 
             <button
               type="button"
               className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
-              disabled={!amount || amount <= 0}
-              onClick={() =>
-                alert(
+              onClick={() => {
+                if (!amount || amount <= 0 || Number.isNaN(amount)) {
+                  setAmountError('Please choose a tier or enter a valid amount.')
+                  setNotice(null)
+                  return
+                }
+                setAmountError(undefined)
+                setNotice(
                   `Thank you! Secure online payments (UPI / Razorpay / Stripe) will be enabled here soon. Your intended contribution: \u20B9${amount}.`,
                 )
-              }
+              }}
             >
               <Heart className="h-4 w-4" aria-hidden="true" />
-              Donate {amount ? `\u20B9${amount}` : 'Now'}
+              Donate {amount && amount > 0 ? `\u20B9${amount}` : 'Now'}
             </button>
+
+            <FormBanner variant="info" message={notice} className="mt-4" />
 
             <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
               Online payments are not yet live. This form is ready for a secure

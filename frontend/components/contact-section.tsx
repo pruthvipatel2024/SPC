@@ -6,13 +6,41 @@ import { MapPin, Phone, Mail, MessageCircle, CheckCircle2 } from 'lucide-react'
 import { InstagramIcon } from '@/components/social-icons'
 import { org, contactReasons } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
+import { FieldError, getFieldClass } from '@/components/ui/form-feedback'
 
-const fieldClass =
-  'w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20'
 const labelClass = 'mb-1.5 block text-sm font-medium text-foreground'
+
+type ContactErrors = Partial<Record<'name' | 'phone' | 'email' | 'message', string>>
 
 export function ContactSection() {
   const [submitted, setSubmitted] = useState(false)
+  const [fieldErrors, setFieldErrors] = useState<ContactErrors>({})
+
+  const clearError = (field: keyof ContactErrors) => {
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: undefined }))
+    }
+  }
+
+  const validate = (fd: FormData): ContactErrors => {
+    const errors: ContactErrors = {}
+    const name = String(fd.get('name') || '').trim()
+    const phone = String(fd.get('phone') || '').trim()
+    const email = String(fd.get('email') || '').trim()
+    const message = String(fd.get('message') || '').trim()
+
+    if (!name) errors.name = 'Please enter your name.'
+    if (phone && phone.replace(/\D/g, '').length < 7) {
+      errors.phone = 'Please enter a valid phone number.'
+    }
+    if (!email) {
+      errors.email = 'Please enter your email address.'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = 'Please enter a valid email address.'
+    }
+    if (!message) errors.message = 'Please enter your message.'
+    return errors
+  }
 
   const details = [
     { icon: MapPin, label: 'Address', value: org.addressLines.join(', ') },
@@ -111,11 +139,23 @@ export function ContactSection() {
               ) : (
                 <motion.form
                   key="form"
+                  noValidate
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onSubmit={(e) => {
                     e.preventDefault()
+                    const form = e.currentTarget
+                    const fd = new FormData(form)
+                    const errors = validate(fd)
+                    if (Object.keys(errors).length > 0) {
+                      setFieldErrors(errors)
+                      const firstKey = Object.keys(errors)[0]
+                      const el = form.querySelector(`[name="${firstKey}"]`) as HTMLElement | null
+                      el?.focus()
+                      return
+                    }
+                    setFieldErrors({})
                     setSubmitted(true)
                   }}
                   className="space-y-5"
@@ -123,21 +163,47 @@ export function ContactSection() {
                   <h3 className="font-serif text-xl text-foreground">Send a message</h3>
                   <div>
                     <label htmlFor="c-name" className={labelClass}>Name</label>
-                    <input id="c-name" name="name" required className={fieldClass} placeholder="Your name" />
+                    <input
+                      id="c-name"
+                      name="name"
+                      aria-invalid={Boolean(fieldErrors.name)}
+                      onChange={() => clearError('name')}
+                      className={getFieldClass(Boolean(fieldErrors.name))}
+                      placeholder="Your name"
+                    />
+                    <FieldError message={fieldErrors.name} />
                   </div>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
                       <label htmlFor="c-phone" className={labelClass}>Phone</label>
-                      <input id="c-phone" name="phone" type="tel" className={fieldClass} placeholder="Phone number" />
+                      <input
+                        id="c-phone"
+                        name="phone"
+                        type="tel"
+                        aria-invalid={Boolean(fieldErrors.phone)}
+                        onChange={() => clearError('phone')}
+                        className={getFieldClass(Boolean(fieldErrors.phone))}
+                        placeholder="Phone number"
+                      />
+                      <FieldError message={fieldErrors.phone} />
                     </div>
                     <div>
                       <label htmlFor="c-email" className={labelClass}>Email</label>
-                      <input id="c-email" name="email" type="email" required className={fieldClass} placeholder="you@example.com" />
+                      <input
+                        id="c-email"
+                        name="email"
+                        type="email"
+                        aria-invalid={Boolean(fieldErrors.email)}
+                        onChange={() => clearError('email')}
+                        className={getFieldClass(Boolean(fieldErrors.email))}
+                        placeholder="you@example.com"
+                      />
+                      <FieldError message={fieldErrors.email} />
                     </div>
                   </div>
                   <div>
                     <label htmlFor="c-reason" className={labelClass}>Reason for contact</label>
-                    <select id="c-reason" name="reason" className={fieldClass} defaultValue="">
+                    <select id="c-reason" name="reason" className={getFieldClass()} defaultValue="">
                       <option value="" disabled>Select a reason</option>
                       {contactReasons.map((r) => (
                         <option key={r}>{r}</option>
@@ -146,7 +212,16 @@ export function ContactSection() {
                   </div>
                   <div>
                     <label htmlFor="c-message" className={labelClass}>Message</label>
-                    <textarea id="c-message" name="message" rows={4} required className={fieldClass} placeholder="How can we help?" />
+                    <textarea
+                      id="c-message"
+                      name="message"
+                      rows={4}
+                      aria-invalid={Boolean(fieldErrors.message)}
+                      onChange={() => clearError('message')}
+                      className={getFieldClass(Boolean(fieldErrors.message))}
+                      placeholder="How can we help?"
+                    />
+                    <FieldError message={fieldErrors.message} />
                   </div>
                   <button
                     type="submit"

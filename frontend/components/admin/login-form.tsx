@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Lock, ArrowLeft, AlertCircle, Loader2 } from 'lucide-react'
 import { Wordmark } from '@/components/logo'
+import { FieldError, FormBanner, getFieldClass } from '@/components/ui/form-feedback'
 
 type LoginFormProps = {
   isConfigured: boolean
@@ -21,11 +22,26 @@ export function AdminLoginForm({
   const [email, setEmail] = useState(defaultEmail)
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({})
   const [loading, setLoading] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError('')
+    const errors: { email?: string; password?: string } = {}
+    if (!email.trim()) {
+      errors.email = 'Please enter your admin email.'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      errors.email = 'Please enter a valid email address.'
+    }
+    if (!password) {
+      errors.password = 'Please enter your password.'
+    }
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors)
+      return
+    }
+    setFieldErrors({})
     setLoading(true)
     try {
       const res = await fetch('/api/auth/login', {
@@ -82,7 +98,8 @@ export function AdminLoginForm({
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+        <form noValidate onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <FormBanner message={error} />
           <div>
             <label htmlFor="admin-email" className="mb-1.5 block text-sm font-medium text-foreground">
               Admin Email
@@ -90,11 +107,16 @@ export function AdminLoginForm({
             <input
               id="admin-email"
               type="email"
-              required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+              aria-invalid={Boolean(fieldErrors.email)}
+              onChange={(e) => {
+                setEmail(e.target.value)
+                if (fieldErrors.email) setFieldErrors((p) => ({ ...p, email: undefined }))
+              }}
+              placeholder="padm@gmail.com"
+              className={getFieldClass(Boolean(fieldErrors.email))}
             />
+            <FieldError message={fieldErrors.email} />
           </div>
 
           <div>
@@ -104,19 +126,17 @@ export function AdminLoginForm({
             <input
               id="admin-password"
               type="password"
-              required
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={Boolean(fieldErrors.password)}
+              onChange={(e) => {
+                setPassword(e.target.value)
+                if (fieldErrors.password) setFieldErrors((p) => ({ ...p, password: undefined }))
+              }}
               placeholder="Enter admin password"
-              className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-primary/20"
+              className={getFieldClass(Boolean(fieldErrors.password))}
             />
+            <FieldError message={fieldErrors.password} />
           </div>
-
-          {error && (
-            <p className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive">
-              {error}
-            </p>
-          )}
 
           <button
             type="submit"

@@ -5,15 +5,43 @@ import { motion, AnimatePresence } from 'motion/react'
 import { CheckCircle2 } from 'lucide-react'
 import { volunteerInterests } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
+import { FieldError, FormBanner, getFieldClass } from '@/components/ui/form-feedback'
 
-const fieldClass =
-  'w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70 focus:border-primary focus:ring-2 focus:ring-primary/20'
 const labelClass = 'mb-1.5 block text-sm font-medium text-foreground'
+
+type VolunteerErrors = Partial<Record<'name' | 'phone' | 'email', string>>
 
 export function VolunteerSection() {
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
+  const [serverError, setServerError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<VolunteerErrors>({})
+
+  const clearError = (field: keyof VolunteerErrors) => {
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: undefined }))
+    }
+  }
+
+  const validate = (fd: FormData): VolunteerErrors => {
+    const errors: VolunteerErrors = {}
+    const name = String(fd.get('name') || '').trim()
+    const phone = String(fd.get('phone') || '').trim()
+    const email = String(fd.get('email') || '').trim()
+
+    if (!name) errors.name = 'Please enter your full name.'
+    if (!phone) {
+      errors.phone = 'Please enter your phone number.'
+    } else if (phone.replace(/\D/g, '').length < 7) {
+      errors.phone = 'Please enter a valid phone number.'
+    }
+    if (!email) {
+      errors.email = 'Please enter your email address.'
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errors.email = 'Please enter a valid email address.'
+    }
+    return errors
+  }
 
   return (
     <section id="volunteer" className="scroll-mt-20 bg-background">
@@ -30,14 +58,16 @@ export function VolunteerSection() {
             give an hour or an afternoon, your time helps a child move forward.
           </p>
           <ul className="mt-8 space-y-3">
-            {['Work directly with children and families', 'Support education and outreach', 'Help spread awareness across Bhavnagar'].map(
-              (item) => (
-                <li key={item} className="flex items-start gap-3 text-sm text-foreground">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-                  {item}
-                </li>
-              ),
-            )}
+            {[
+              'Work directly with children and families',
+              'Support education and outreach',
+              'Help spread awareness across Bhavnagar',
+            ].map((item) => (
+              <li key={item} className="flex items-start gap-3 text-sm text-foreground">
+                <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+                {item}
+              </li>
+            ))}
           </ul>
         </Reveal>
 
@@ -52,7 +82,9 @@ export function VolunteerSection() {
                   className="flex flex-col items-center justify-center py-14 text-center"
                 >
                   <CheckCircle2 className="h-14 w-14 text-primary" aria-hidden="true" />
-                  <h3 className="mt-4 font-serif text-2xl text-foreground">Thank you for stepping forward.</h3>
+                  <h3 className="mt-4 font-serif text-2xl text-foreground">
+                    Thank you for stepping forward.
+                  </h3>
                   <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
                     We&rsquo;ve received your interest and our team will reach out to
                     you soon. Together, we move closer to a Child Beggar-Free Bhavnagar.
@@ -68,15 +100,25 @@ export function VolunteerSection() {
               ) : (
                 <motion.form
                   key="form"
+                  noValidate
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
                   onSubmit={async (e) => {
                     e.preventDefault()
-                    setError('')
-                    setSubmitting(true)
+                    setServerError('')
                     const form = e.currentTarget
                     const fd = new FormData(form)
+                    const errors = validate(fd)
+                    if (Object.keys(errors).length > 0) {
+                      setFieldErrors(errors)
+                      const firstKey = Object.keys(errors)[0]
+                      const el = form.querySelector(`[name="${firstKey}"]`) as HTMLElement | null
+                      el?.focus()
+                      return
+                    }
+
+                    setSubmitting(true)
                     try {
                       const res = await fetch('/api/volunteers', {
                         method: 'POST',
@@ -93,13 +135,14 @@ export function VolunteerSection() {
                       })
                       const data = (await res.json()) as { error?: string }
                       if (!res.ok) {
-                        setError(data.error || 'Could not submit application.')
+                        setServerError(data.error || 'Could not submit application.')
                         return
                       }
                       form.reset()
+                      setFieldErrors({})
                       setSubmitted(true)
                     } catch {
-                      setError('Network error. Please try again.')
+                      setServerError('Network error. Please try again.')
                     } finally {
                       setSubmitting(false)
                     }
@@ -107,36 +150,96 @@ export function VolunteerSection() {
                   className="space-y-5"
                 >
                   <h3 className="font-serif text-xl text-foreground">Become a volunteer</h3>
+                  <FormBanner message={serverError} />
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <label htmlFor="v-name" className={labelClass}>Full name</label>
-                      <input id="v-name" name="name" required className={fieldClass} placeholder="Your name" />
+                      <label htmlFor="v-name" className={labelClass}>
+                        Full name
+                      </label>
+                      <input
+                        id="v-name"
+                        name="name"
+                        aria-invalid={Boolean(fieldErrors.name)}
+                        onChange={() => clearError('name')}
+                        className={getFieldClass(Boolean(fieldErrors.name))}
+                        placeholder="Your name"
+                      />
+                      <FieldError message={fieldErrors.name} />
                     </div>
                     <div>
-                      <label htmlFor="v-phone" className={labelClass}>Phone</label>
-                      <input id="v-phone" name="phone" type="tel" required className={fieldClass} placeholder="Phone number" />
+                      <label htmlFor="v-phone" className={labelClass}>
+                        Phone
+                      </label>
+                      <input
+                        id="v-phone"
+                        name="phone"
+                        type="tel"
+                        aria-invalid={Boolean(fieldErrors.phone)}
+                        onChange={() => clearError('phone')}
+                        className={getFieldClass(Boolean(fieldErrors.phone))}
+                        placeholder="Phone number"
+                      />
+                      <FieldError message={fieldErrors.phone} />
                     </div>
                     <div>
-                      <label htmlFor="v-email" className={labelClass}>Email</label>
-                      <input id="v-email" name="email" type="email" required className={fieldClass} placeholder="you@example.com" />
+                      <label htmlFor="v-email" className={labelClass}>
+                        Email
+                      </label>
+                      <input
+                        id="v-email"
+                        name="email"
+                        type="email"
+                        aria-invalid={Boolean(fieldErrors.email)}
+                        onChange={() => clearError('email')}
+                        className={getFieldClass(Boolean(fieldErrors.email))}
+                        placeholder="you@example.com"
+                      />
+                      <FieldError message={fieldErrors.email} />
                     </div>
                     <div>
-                      <label htmlFor="v-city" className={labelClass}>City</label>
-                      <input id="v-city" name="city" className={fieldClass} placeholder="Bhavnagar" />
+                      <label htmlFor="v-city" className={labelClass}>
+                        City
+                      </label>
+                      <input
+                        id="v-city"
+                        name="city"
+                        className={getFieldClass()}
+                        placeholder="Bhavnagar"
+                      />
                     </div>
                     <div>
-                      <label htmlFor="v-interest" className={labelClass}>Area of interest</label>
-                      <select id="v-interest" name="interest" className={fieldClass} defaultValue="">
-                        <option value="" disabled>Choose an area</option>
+                      <label htmlFor="v-interest" className={labelClass}>
+                        Area of interest
+                      </label>
+                      <select
+                        id="v-interest"
+                        name="interest"
+                        className={getFieldClass()}
+                        defaultValue=""
+                      >
+                        <option value="" disabled>
+                          Choose an area
+                        </option>
                         {volunteerInterests.map((i) => (
-                          <option key={i} value={i}>{i}</option>
+                          <option key={i} value={i}>
+                            {i}
+                          </option>
                         ))}
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="v-availability" className={labelClass}>Availability</label>
-                      <select id="v-availability" name="availability" className={fieldClass} defaultValue="">
-                        <option value="" disabled>When are you free?</option>
+                      <label htmlFor="v-availability" className={labelClass}>
+                        Availability
+                      </label>
+                      <select
+                        id="v-availability"
+                        name="availability"
+                        className={getFieldClass()}
+                        defaultValue=""
+                      >
+                        <option value="" disabled>
+                          When are you free?
+                        </option>
                         <option>Weekdays</option>
                         <option>Weekends</option>
                         <option>Flexible</option>
@@ -144,14 +247,17 @@ export function VolunteerSection() {
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="v-message" className={labelClass}>Message</label>
-                    <textarea id="v-message" name="message" rows={3} className={fieldClass} placeholder="Tell us a little about yourself" />
+                    <label htmlFor="v-message" className={labelClass}>
+                      Message
+                    </label>
+                    <textarea
+                      id="v-message"
+                      name="message"
+                      rows={3}
+                      className={getFieldClass()}
+                      placeholder="Tell us a little about yourself"
+                    />
                   </div>
-                  {error && (
-                    <p className="rounded-xl bg-destructive/10 px-3.5 py-2.5 text-xs font-medium text-destructive">
-                      {error}
-                    </p>
-                  )}
                   <button
                     type="submit"
                     disabled={submitting}
