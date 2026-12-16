@@ -69,6 +69,15 @@ function getClientIp(req: Request): string {
 }
 
 // Health & Public Content
+app.get('/', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'spc-backend',
+    message: 'Shree Padm Charitable Trust API is running',
+    health: '/api/health',
+  })
+})
+
 app.get('/api/health', (_req, res) => {
   res.json({ ok: true, service: 'spc-backend', storage: getStorageStatus() })
 })
@@ -130,13 +139,12 @@ app.post('/api/volunteers', async (req, res) => {
 
 // Auth Routes
 app.get('/api/auth/status', (req, res) => {
-  const key = (req.query.key as string) || ''
   const token = req.cookies?.[COOKIE_NAME] as string | undefined
   const session = verifySessionToken(token)
   res.json({
     authenticated: Boolean(session),
     session,
-    accessAllowed: verifyAccessKey(key),
+    accessAllowed: true,
     ...getAuthStatus(),
   })
 })
@@ -162,12 +170,7 @@ app.post('/api/auth/login', async (req, res) => {
       return
     }
 
-    const body = req.body as { email?: string; password?: string; accessKey?: string }
-    if (!verifyAccessKey(body.accessKey)) {
-      res.status(403).json({ error: 'Unauthorized access.' })
-      return
-    }
-
+    const body = req.body as { email?: string; password?: string }
     const email = body.email?.trim() || ''
     const password = body.password || ''
     const result = await verifyDatabaseAdminLogin(email, password)

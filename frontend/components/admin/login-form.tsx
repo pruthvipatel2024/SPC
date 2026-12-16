@@ -10,14 +10,12 @@ type LoginFormProps = {
   isConfigured: boolean
   usingDevFallback: boolean
   defaultEmail: string
-  accessKey?: string
 }
 
 export function AdminLoginForm({
   isConfigured,
   usingDevFallback,
   defaultEmail,
-  accessKey = '',
 }: LoginFormProps) {
   const router = useRouter()
   const [email, setEmail] = useState(defaultEmail)
@@ -33,7 +31,7 @@ export function AdminLoginForm({
       const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, accessKey }),
+        body: JSON.stringify({ email, password }),
       })
       const data = (await res.json()) as { error?: string }
       if (!res.ok) {

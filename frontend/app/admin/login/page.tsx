@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { notFound, redirect } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { fetchAuthStatus } from '@/lib/backend-api'
 import { AdminLoginForm } from '@/components/admin/login-form'
 
@@ -10,20 +10,10 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default async function AdminLoginPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ key?: string }>
-}) {
-  const params = await searchParams
-  const accessKey = params.key || ''
-
-  const status = await fetchAuthStatus(accessKey)
+export default async function AdminLoginPage() {
+  const status = await fetchAuthStatus()
   if (status.authenticated) {
     redirect('/admin')
-  }
-  if (!status.accessAllowed) {
-    notFound()
   }
 
   return (
@@ -31,7 +21,6 @@ export default async function AdminLoginPage({
       isConfigured={status.isConfigured}
       usingDevFallback={status.usingDevFallback}
       defaultEmail={status.defaultEmail}
-      accessKey={accessKey}
     />
   )
 }
