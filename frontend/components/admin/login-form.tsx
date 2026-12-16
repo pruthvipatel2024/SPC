@@ -68,17 +68,17 @@ export function AdminLoginForm({
           <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-destructive/30 bg-destructive/10 p-4 text-xs text-destructive">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <div>
-              <strong>Missing configuration:</strong> Set <code>ADMIN_PASSWORD</code> and{' '}
-              <code>ADMIN_SESSION_SECRET</code> in your Vercel / environment variables to enable
-              admin login in production.
+              <strong>Missing configuration:</strong> Set <code>ADMIN_SESSION_SECRET</code> in your
+              backend environment variables and ensure an admin account exists in{' '}
+              <code>spc_admin_users</code> (via <code>npm run seed:admin</code>).
             </div>
           </div>
         )}
 
         {usingDevFallback && (
           <div className="mt-6 rounded-2xl border border-accent/30 bg-accent/10 p-3.5 text-xs leading-relaxed text-foreground">
-            <strong>Local Dev Mode:</strong> <code>ADMIN_PASSWORD</code> is not set in{' '}
-            <code>.env.local</code>, so the default dev password <code>admin123</code> is active.
+            <strong>Local Dev Mode:</strong> Using default dev <code>ADMIN_SESSION_SECRET</code>.
+            Add your own secret in <code>backend/.env</code> before deploying.
           </div>
         )}
 

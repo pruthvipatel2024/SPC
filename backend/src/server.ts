@@ -138,23 +138,24 @@ app.post('/api/volunteers', async (req, res) => {
 })
 
 // Auth Routes
-app.get('/api/auth/status', (req, res) => {
+app.get('/api/auth/status', async (req, res) => {
   const token = req.cookies?.[COOKIE_NAME] as string | undefined
   const session = verifySessionToken(token)
+  const authStatus = await getAuthStatus()
   res.json({
     authenticated: Boolean(session),
     session,
     accessAllowed: true,
-    ...getAuthStatus(),
+    ...authStatus,
   })
 })
 
 app.post('/api/auth/login', async (req, res) => {
   try {
-    const authStatus = getAuthStatus()
+    const authStatus = await getAuthStatus()
     if (!authStatus.isConfigured) {
       res.status(503).json({
-        error: 'Admin authentication is not configured in backend environment variables.',
+        error: 'Admin authentication is not configured (missing ADMIN_SESSION_SECRET or seeded admin user).',
       })
       return
     }

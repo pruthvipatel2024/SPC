@@ -17,27 +17,26 @@ export type AdminSession = {
 
 export function getAuthConfig() {
   const isProd = process.env.NODE_ENV === 'production'
-  const email = process.env.ADMIN_EMAIL?.trim() || 'admin@shreepadmacharitabletrust.org'
-  const password = process.env.ADMIN_PASSWORD?.trim() || (isProd ? '' : 'admin123')
+  const email = process.env.ADMIN_EMAIL?.trim() || ''
+  const password = process.env.ADMIN_PASSWORD?.trim() || ''
   const secret =
     process.env.ADMIN_SESSION_SECRET?.trim() ||
     (isProd ? '' : 'spc-local-dev-secret-change-in-production')
-  const accessKey = process.env.ADMIN_ACCESS_KEY?.trim() || ''
 
   return {
     email,
     password,
     secret,
-    accessKey,
-    isConfigured: Boolean(password && secret),
-    usingDevFallback: !isProd && !process.env.ADMIN_PASSWORD,
+    isConfigured: Boolean(secret),
+    usingDevFallback: !isProd && !process.env.ADMIN_SESSION_SECRET,
   }
 }
 
-export function getAuthStatus() {
+export async function getAuthStatus() {
   const cfg = getAuthConfig()
+  const adminCount = await countAdminUsers()
   return {
-    isConfigured: cfg.isConfigured,
+    isConfigured: cfg.isConfigured && (adminCount > 0 || Boolean(cfg.email && cfg.password)),
     usingDevFallback: cfg.usingDevFallback,
     defaultEmail: cfg.email,
   }
@@ -50,11 +49,8 @@ function safeEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB)
 }
 
-export function verifyAccessKey(providedKey?: string | null): boolean {
-  const cfg = getAuthConfig()
-  if (!cfg.accessKey) return true
-  if (!providedKey) return false
-  return safeEqual(providedKey.trim(), cfg.accessKey)
+export function verifyAccessKey(_providedKey?: string | null): boolean {
+  return true
 }
 
 export function hashPassword(password: string): string {
@@ -116,7 +112,7 @@ export function verifySessionToken(token: string | undefined): AdminSession | nu
 
 export async function ensureInitialAdminSeeded(): Promise<void> {
   const cfg = getAuthConfig()
-  if (!cfg.isConfigured) return
+  if (!cfg.email || !cfg.password) return
   const count = await countAdminUsers()
   if (count === 0) {
     await createAdminUser({
