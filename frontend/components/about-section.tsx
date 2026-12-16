@@ -2,7 +2,7 @@
   import { values } from '@/lib/content'
   import { Reveal, Stagger, StaggerItem } from '@/components/reveal'
 
-  export function AboutSection({ aboutImage = '/images/about.png' }: { aboutImage?: string }) {
+  export function AboutSection({ aboutImage = 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425046/SPC/images/about.png' }: { aboutImage?: string }) {
     return (
       <section id="about" className="scroll-mt-20 bg-background">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-5 py-24 sm:px-8 lg:grid-cols-2 lg:gap-16">

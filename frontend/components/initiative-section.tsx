@@ -29,7 +29,7 @@ export function InitiativeSection() {
             <Reveal>
               <div className="relative aspect-4/5 overflow-hidden rounded-3xl ring-1 ring-primary-foreground/15">
                 <Image
-                  src="/images/initiative.png"
+                  src="https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425047/SPC/images/initiative.png"
                   alt="An outreach worker speaking gently with a child on a street in Bhavnagar"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"

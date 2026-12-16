@@ -29,6 +29,14 @@ function getCloudinaryConfig() {
   return null
 }
 
+export function toOptimizedCloudinaryUrl(secureUrl: string): string {
+  // Inject f_auto,q_auto:good right after /upload/ for automatic WebP/AVIF & perceptual compression
+  if (secureUrl.includes('/upload/') && !secureUrl.includes('/upload/f_auto')) {
+    return secureUrl.replace('/upload/', '/upload/f_auto,q_auto:good/')
+  }
+  return secureUrl
+}
+
 async function uploadToCloudinary(
   buffer: Buffer,
   mimeType: string,
@@ -37,7 +45,7 @@ async function uploadToCloudinary(
   cfg: { cloudName: string; apiKey: string; apiSecret: string },
 ): Promise<string> {
   const timestamp = Math.floor(Date.now() / 1000).toString()
-  const targetFolder = `spc/${folder}`
+  const targetFolder = `SPC/${folder}`
   const paramsToSign = `folder=${targetFolder}&timestamp=${timestamp}${cfg.apiSecret}`
   const signature = crypto.createHash('sha1').update(paramsToSign).digest('hex')
 
@@ -57,7 +65,7 @@ async function uploadToCloudinary(
   if (!res.ok || !data.secure_url) {
     throw new Error(data.error?.message || 'Cloudinary upload failed.')
   }
-  return data.secure_url
+  return toOptimizedCloudinaryUrl(data.secure_url)
 }
 
 export async function uploadMediaBuffer(input: {

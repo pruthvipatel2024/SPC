@@ -31,7 +31,7 @@ const SITE_URL = 'https://shreepadmacharitabletrust.org'
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Shree Padm Charitable Trust — Building a Child Beggar-Free Bhavnagar',
+    default: 'Shree Padm Charitable Trust â€” Building a Child Beggar-Free Bhavnagar',
     template: '%s | Shree Padm Charitable Trust',
   },
   description:
@@ -53,17 +53,17 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     url: SITE_URL,
     siteName: 'Shree Padm Charitable Trust',
-    title: 'Shree Padm Charitable Trust — Building a Child Beggar-Free Bhavnagar',
+    title: 'Shree Padm Charitable Trust â€” Building a Child Beggar-Free Bhavnagar',
     description:
       'Helping children in Bhavnagar move from the streets toward education, dignity and opportunity.',
-    images: [{ url: '/images/hero.png', width: 1200, height: 630, alt: 'Children learning with the support of Shree Padm Charitable Trust' }],
+    images: [{ url: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425045/SPC/images/hero.png', width: 1200, height: 630, alt: 'Children learning with the support of Shree Padm Charitable Trust' }],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Shree Padm Charitable Trust — Building a Child Beggar-Free Bhavnagar',
+    title: 'Shree Padm Charitable Trust â€” Building a Child Beggar-Free Bhavnagar',
     description:
       'Helping children in Bhavnagar move from the streets toward education, dignity and opportunity.',
-    images: ['/images/hero.png'],
+    images: ['https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425045/SPC/images/hero.png'],
   },
   icons: {
     icon: [

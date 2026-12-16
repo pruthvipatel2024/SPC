@@ -32,7 +32,7 @@ export function JourneySection() {
           <div className="relative h-72 overflow-hidden rounded-3xl sm:h-96">
             <motion.div style={{ y }} className="absolute inset-0 scale-110">
               <Image
-                src="/images/journey.png"
+                src="https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425048/SPC/images/journey.png"
                 alt="A child walking toward a school building at sunrise, symbolising hope and opportunity"
                 fill
                 sizes="100vw"

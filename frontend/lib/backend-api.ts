@@ -15,8 +15,8 @@ import type {
 const BACKEND_URL = (process.env.BACKEND_URL || 'http://127.0.0.1:4000').replace(/\/+$/, '')
 
 const defaultSiteImages: SiteImages = {
-  heroImage: '/images/hero.png',
-  aboutImage: '/images/about.png',
+  heroImage: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425045/SPC/images/hero.png',
+  aboutImage: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425046/SPC/images/about.png',
 }
 
 async function getCookieHeader(): Promise<string> {

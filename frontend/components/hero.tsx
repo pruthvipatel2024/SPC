@@ -7,7 +7,7 @@ import { motion, useScroll, useTransform, useReducedMotion } from 'motion/react'
 import { ArrowRight, ArrowDown } from 'lucide-react'
 import { org } from '@/lib/content'
 
-export function Hero({ heroImage = '/images/hero.png' }: { heroImage?: string }) {
+export function Hero({ heroImage = 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425045/SPC/images/hero.png' }: { heroImage?: string }) {
   const ref = useRef<HTMLElement>(null)
   const reduce = useReducedMotion()
   const { scrollYProgress } = useScroll({
