@@ -23,9 +23,27 @@ export function SiteNav() {
   }, [])
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : ''
+    if (!open) return
+    const scrollY = window.scrollY
+    const prevHtmlOverflow = document.documentElement.style.overflow
+    const prevBodyOverflow = document.body.style.overflow
+    const prevBodyPosition = document.body.style.position
+    const prevBodyTop = document.body.style.top
+    const prevBodyWidth = document.body.style.width
+
+    document.documentElement.style.overflow = 'hidden'
+    document.body.style.overflow = 'hidden'
+    document.body.style.position = 'fixed'
+    document.body.style.top = `-${scrollY}px`
+    document.body.style.width = '100%'
+
     return () => {
-      document.body.style.overflow = ''
+      document.documentElement.style.overflow = prevHtmlOverflow
+      document.body.style.overflow = prevBodyOverflow
+      document.body.style.position = prevBodyPosition
+      document.body.style.top = prevBodyTop
+      document.body.style.width = prevBodyWidth
+      window.scrollTo(0, scrollY)
     }
   }, [open])
 
@@ -124,12 +142,12 @@ export function SiteNav() {
             exit={{ opacity: 0 }}
           >
             <div
-              className="absolute inset-0 bg-foreground/40 backdrop-blur-sm"
+              className="absolute inset-0 touch-none bg-foreground/40 backdrop-blur-sm"
               onClick={() => setOpen(false)}
               aria-hidden="true"
             />
             <motion.div
-              className="absolute inset-y-0 right-0 flex w-[86%] max-w-sm flex-col bg-background p-6 shadow-2xl"
+              className="absolute inset-y-0 right-0 flex w-[86%] max-w-sm overscroll-contain flex-col bg-background p-6 shadow-2xl"
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
               exit={{ x: '100%' }}
