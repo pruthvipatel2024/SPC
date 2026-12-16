@@ -30,3 +30,4 @@ brain.md
 **/.data/
 public/uploads/
 **/public/uploads/
+.neon
