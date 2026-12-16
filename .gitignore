@@ -30,4 +30,8 @@ brain.md
 **/.data/
 public/uploads/
 **/public/uploads/
+
+# Local admin seed & migration scripts
+backend/src/scripts/
+
 .neon
