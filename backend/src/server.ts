@@ -44,6 +44,12 @@ const port = Number(process.env.PORT || 4000)
 const allowedOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:3000'
 
 app.set('trust proxy', 1)
+
+// Lightweight keep-alive health check (before CORS/cookie/body middleware, no DB or external calls)
+app.get('/health', (_req, res) => {
+  res.status(200).json({ status: 'ok' })
+})
+
 app.use(
   cors({
     origin: allowedOrigin,
