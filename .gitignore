@@ -34,4 +34,10 @@ public/uploads/
 # Local admin seed & migration scripts
 backend/src/scripts/
 
+# Editor & Next.js auto-generated local files
+.vscode/
+**/next-env.d.ts
+next-env.d.ts
+
+
 .neon
