@@ -112,16 +112,28 @@ export function DonationSection() {
               </h3>
             </div>
 
-            {/* Official QR Code */}
+            {/* Official QR Code inside Trust-branded frame */}
             <div className="mt-5 flex justify-center">
-              <div className="relative aspect-[3/4] w-60 overflow-hidden rounded-2xl border border-border bg-white shadow-sm sm:w-64">
-                <Image
-                  src={org.upiQrImage}
-                  alt="Official UPI QR Code for Shree Padm Charitable Trust (88222601@ubin)"
-                  fill
-                  sizes="256px"
-                  className="object-contain"
-                />
+              <div className="w-60 overflow-hidden rounded-3xl border border-primary/15 bg-card shadow-sm sm:w-64">
+                <div className="bg-primary px-4 py-2.5 text-center text-primary-foreground">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-primary-foreground/80">
+                    Verified Trust Account
+                  </p>
+                  <p className="mt-0.5 font-serif text-sm font-medium">
+                    {org.name}
+                  </p>
+                </div>
+                <div className="bg-white p-4">
+                  <div className="relative aspect-square w-full overflow-hidden rounded-xl">
+                    <Image
+                      src={org.upiQrImage}
+                      alt="Official UPI QR Code for Shree Padm Charitable Trust (88222601@ubin)"
+                      fill
+                      sizes="224px"
+                      className="object-contain"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
 
