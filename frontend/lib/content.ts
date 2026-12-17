@@ -3,7 +3,7 @@
  *
  * This file is intentionally structured so every list below can later be
  * moved to a CMS/database without touching the components. Components read
- * from these exports only â€” they never hardcode copy.
+ * from these exports only — they never hardcode copy.
  *
  * CONTENT RULE: Nothing here invents statistics, registration numbers,
  * 80G/12A/FCRA status, awards, partnerships or named individuals. Where a
@@ -73,12 +73,12 @@ export const videoStories: VideoStory[] = [
   {
     id: 'collector-appreciation',
     title: 'Official Commendation: Collector of Bhavnagar (IAS Manish Bansal)',
-    subtitle: 'District Collector IAS Manish Bansal appreciates Shree Padm Charitable Trustâ€™s mission',
+    subtitle: 'District Collector IAS Manish Bansal appreciates Shree Padm Charitable Trust’s mission',
     category: 'District Administration',
     badge: 'Official Commendation',
     location: 'Collector Office, Bhavnagar, Gujarat',
     situation: 'Addressing child begging through coordinated administrative and social action.',
-    intervention: 'District Collector IAS Manish Bansal reviews the field methodology and applauds the trustâ€™s rehabilitation work.',
+    intervention: 'District Collector IAS Manish Bansal reviews the field methodology and applauds the trust’s rehabilitation work.',
     outcome: 'Strengthened administrative support and citywide encouragement for making Bhavnagar child beggar-free.',
     quote: 'Connecting children from the streets into classrooms creates lasting transformation for our society.',
     description: 'The Collector of Bhavnagar, IAS Manish Bansal, officially commends and encourages the mission and vision of Shree Padm Charitable Trust and founder Puja Pandit Jani for rehabilitating street children into formal education.',
@@ -94,7 +94,7 @@ export const videoStories: VideoStory[] = [
     badge: 'Police Leadership',
     location: 'Gujarat Police Headquarters, Bhavnagar',
     situation: 'Promoting community awareness and strong legal protection for vulnerable street children.',
-    intervention: 'The Inspector General of Police (IG), Bhavnagar Range, delivers an official address supporting the trustâ€™s mission.',
+    intervention: 'The Inspector General of Police (IG), Bhavnagar Range, delivers an official address supporting the trust’s mission.',
     outcome: 'Enhanced police collaboration and heightened public vigilance against child exploitation.',
     quote: 'A combined effort between law enforcement, charitable trusts, and citizens ensures every child belongs in school, not on the road.',
     description: 'The Inspector General of Police (IG) of Bhavnagar delivers an official address informing and encouraging the mission and vision of Shree Padm Charitable Trust, urging collective public support.',
@@ -104,7 +104,7 @@ export const videoStories: VideoStory[] = [
   },
 ]
 
-// Qualitative "impact" statements â€” no invented numbers.
+// Qualitative "impact" statements — no invented numbers.
 export const impactPillars = [
   { title: 'Children First', note: 'Every decision starts with a child\u2019s safety and dignity.' },
   { title: 'Education Focused', note: 'Learning is the pathway beyond the street.' },
@@ -251,8 +251,8 @@ export const galleryFilters = [
 export const founder = {
   name: 'Puja Pandit Jani',
   role: 'Founder & Managing Trustee',
-  titles: 'Gold Medalist Painting Artist â€¢ National Iconic Woman (2019) â€¢ Nari Ratna Awardee (2017)',
-  bio: 'Daughter of respected educator and social reformer Late Arvindbhai Pandit. Continuing her familyâ€™s legacy of public service, she initiated the mission to make Bhavnagar free of child begging. Her grassroots model has rehabilitated 82+ children into formal schooling and garnered commendation from Gujarat Home Minister Harsh Sanghavi and Prime Minister Narendra Modi.',
+  titles: 'Gold Medalist Painting Artist • National Iconic Woman (2019) • Nari Ratna Awardee (2017)',
+  bio: 'Daughter of respected educator and social reformer Late Arvindbhai Pandit. Continuing her family’s legacy of public service, she initiated the mission to make Bhavnagar free of child begging. Her grassroots model has rehabilitated 82+ children into formal schooling and garnered commendation from Gujarat Home Minister Harsh Sanghavi and Prime Minister Narendra Modi.',
   image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425062/SPC/news-articles/article-8.jpg',
   address: 'Bhavnagar, Gujarat',
   phone: '7211112411',
@@ -273,21 +273,21 @@ export type NewsArticle = {
 export const newsArticles: NewsArticle[] = [
   {
     id: 'news-divya-bhaskar-ahmedabad',
-    titleGujarati: '82 àª¬àª¾àª³àª•à«‹àª¨à«‡ àª­àª¿àª•à«àª·àª¾àªµà«ƒàª¤à«àª¤àª¿àª®àª¾àª‚àª¥à«€ àª¹àªŸàª¾àªµà«€ àª¶àª¾àª³àª¾àª®àª¾àª‚ àª­àª£àª¤àª¾àª‚ àª•àª°à«àª¯àª¾ : àª­àª¾àªµàª¨àª—àª°àª¨à«€ àª¦à«€àª•àª°à«€àª àª¶àª°à«‚ àª•àª°à«àª¯à«àª‚ àª¬àª¾àª² àª­àª¿àª•à«àª·à«àª• àª®à«àª•à«àª¤àª¿ àª…àª­àª¿àª¯àª¾àª¨',
-    titleEnglish: '82 Children Rescued from Begging and Enrolled into School: Bhavnagarâ€™s Daughter Leads Transformative Movement',
-    publication: 'Divya Bhaskar (àª¦àª¿àªµà«àª¯ àª­àª¾àª¸à«àª•àª°) â€” Monday Positive',
+    titleGujarati: '82 બાળકોને ભિક્ષાવૃત્તિમાંથી હટાવી શાળામાં ભણતાં કર્યા : ભાવનગરની દીકરીએ શરૂ કર્યું બાલ ભિક્ષુક મુક્તિ અભિયાન',
+    titleEnglish: '82 Children Rescued from Begging and Enrolled into School: Bhavnagar’s Daughter Leads Transformative Movement',
+    publication: 'Divya Bhaskar (દિવ્ય ભાસ્કર) — Monday Positive',
     date: 'Ahmedabad Edition',
     badge: '82 Children Milestone',
     summary:
-      'Front-page coverage on Divya Bhaskarâ€™s Monday Positive. Highlights Puja Pandit Janiâ€™s comprehensive model providing clean drinking water, uniforms, teachers, and rickshaw transportation to children. Gujarat Home Minister Harsh Sanghavi praised the initiative and recommended its implementation at the state level.',
+      'Front-page coverage on Divya Bhaskar’s Monday Positive. Highlights Puja Pandit Jani’s comprehensive model providing clean drinking water, uniforms, teachers, and rickshaw transportation to children. Gujarat Home Minister Harsh Sanghavi praised the initiative and recommended its implementation at the state level.',
     image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425060/SPC/news-articles/article-5.jpg',
     category: 'Divya Bhaskar',
   },
   {
     id: 'news-gujarat-chhaya-law',
-    titleGujarati: 'àª•à«‹àªˆ àªªàª£ àª¬àª¾àª³àª• àª­à«€àª•à«àª·àª¾ àª®àª¾àª‚àª—àª¤à«‹ àªœ àª¨ àª¹à«‹àªµà«‹ àªœà«‹àªˆàª, àª•àª¾àª¯àª¦à«‹ àª¬àª¨àª¾àªµà«‹ : àªªà«‚àªœàª¾ àªªàª‚àª¡àª¿àª¤ àªœàª¾àª¨à«€',
+    titleGujarati: 'કોઈ પણ બાળક ભીક્ષા માંગતો જ ન હોવો જોઈએ, કાયદો બનાવો : પૂજા પંડિત જાની',
     titleEnglish: 'No Child Should Ever Have to Beg, Make Strong Laws: Exclusive Interview with Founder Puja Pandit Jani',
-    publication: 'Gujarat Chhaya (àª—à«àªœàª°àª¾àª¤ àª›àª¾àª¯àª¾)',
+    publication: 'Gujarat Chhaya (ગુજરાત છાયા)',
     date: 'Exclusive Feature',
     badge: 'Founder Interview',
     summary:
@@ -297,21 +297,21 @@ export const newsArticles: NewsArticle[] = [
   },
   {
     id: 'news-gujarat-chhaya-father-legacy',
-    titleGujarati: 'àªàª• àª¸àª®àª¾àªœ àª¸à«àª§àª¾àª°àª• àª¶àª¿àª•à«àª·àª•àª¨à«€ àª¦àª¿àª•àª°à«€, àª¨àª¾àª® àªàª¨à«àª‚ àªªà«‚àªœàª¾ àªªàª‚àª¡àª¿àª¤',
+    titleGujarati: 'એક સમાજ સુધારક શિક્ષકની દિકરી, નામ એનું પૂજા પંડિત',
     titleEnglish: 'Daughter of a Social Reformer Teacher, Her Name is Puja Pandit',
-    publication: 'Gujarat Chhaya (àª—à«àªœàª°àª¾àª¤ àª›àª¾àª¯àª¾)',
+    publication: 'Gujarat Chhaya (ગુજરાત છાયા)',
     date: 'Special Edition',
     badge: 'Inspiring Legacy',
     summary:
-      'Traces the inspirational roots back to 1982 when her father Arvindbhai Pandit established a village school in Vikliya. Highlights Prime Minister Narendra Modiâ€™s appreciation letter and recognition of Puja Janiâ€™s humanitarian artistry and mission.',
+      'Traces the inspirational roots back to 1982 when her father Arvindbhai Pandit established a village school in Vikliya. Highlights Prime Minister Narendra Modi’s appreciation letter and recognition of Puja Jani’s humanitarian artistry and mission.',
     image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425059/SPC/news-articles/article-3.jpg',
     category: 'Gujarat Chhaya',
   },
   {
     id: 'news-divya-bhaskar-bhavnagar',
-    titleGujarati: 'àª­àª¾àªµàª¨àª—àª°àª¨à«€ àª¦à«€àª•àª°à«€àª¨àª¾ àªªà«àª°à«‹àªœà«‡àª•à«àªŸàª¨à«àª‚ àª°àª¾àªœà«àª¯àª•àª•à«àª·àª¾àª àª•àª°àª¾àª¯à«‡àª²à«àª‚ àª…àª®àª²à«€àª•àª°àª£',
-    titleEnglish: 'State-Level Recognition and Implementation of Bhavnagarâ€™s Child Beggar-Free Project',
-    publication: 'Divya Bhaskar (àª¦àª¿àªµà«àª¯ àª­àª¾àª¸à«àª•àª°)',
+    titleGujarati: 'ભાવનગરની દીકરીના પ્રોજેક્ટનું રાજ્યકક્ષાએ કરાયેલું અમલીકરણ',
+    titleEnglish: 'State-Level Recognition and Implementation of Bhavnagar’s Child Beggar-Free Project',
+    publication: 'Divya Bhaskar (દિવ્ય ભાસ્કર)',
     date: 'Bhavnagar Edition',
     badge: 'State Recognition',
     summary:
@@ -321,31 +321,31 @@ export const newsArticles: NewsArticle[] = [
   },
   {
     id: 'news-saurashtra-aaspas',
-    titleGujarati: 'àªªà«‚àªœàª¾ àªœàª¾àª¨à«€ : àª­àª¾àªµàª¨àª—àª°àª¨à«€ àª† àª¯à«àªµàª¤à«€ àª­àª¿àª•à«àª·à«àª• àª¬àª¾àª³àª•à«‹àª¨à«‡ "àª¸à«àªµàªšà«àª›" àª°àª¾àª–àªµàª¾ àª…àª­àª¿àª¯àª¾àª¨ àª›à«‡àª¡à«‡ àª›à«‡',
+    titleGujarati: 'પૂજા જાની : ભાવનગરની આ યુવતી ભિક્ષુક બાળકોને "સ્વચ્છ" રાખવા અભિયાન છેડે છે',
     titleEnglish: 'Puja Jani: Young Woman from Bhavnagar Launches Campaign for Health and Dignity of Beggar Children',
-    publication: 'Saurashtra Aaspas (àª¸à«Œàª°àª¾àª·à«àªŸà«àª° àª†àª¸àªªàª¾àª¸)',
+    publication: 'Saurashtra Aaspas (સૌરાષ્ટ્ર આસપાસ)',
     date: 'Humanitarian Profile',
     badge: 'National Awardee',
     summary:
-      'Profiles Gold Medalist Artist and National Iconic Woman awardee Puja Pandit Janiâ€™s early initiative "Harsharvind Group" and street-level drives ensuring clean clothes, hygiene, medical care, and food for street children.',
+      'Profiles Gold Medalist Artist and National Iconic Woman awardee Puja Pandit Jani’s early initiative "Harsharvind Group" and street-level drives ensuring clean clothes, hygiene, medical care, and food for street children.',
     image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425057/SPC/news-articles/article-1.jpg',
     category: 'Saurashtra Aaspas',
   },
   {
     id: 'news-tribute-initiative',
-    titleGujarati: 'àª­àª¾àªµàª¨àª—àª°àª®àª¾àª‚ àª¬àª¾àª³-àª­àª¿àª•à«àª·à«àª• àª®à«àª•à«àª¤ àª…àª­àª¿àª¯àª¾àª¨ : àªªàª¿àª¤àª¾àª¨à«‡ àª¶à«àª°àª¦à«àª§àª¾àª‚àªœàª²àª¿ àª†àªªàªµàª¾ àª¦à«€àª•àª°à«€àª¨à«€ àª†àª—àªµà«€ àªªàª¹à«‡àª²',
+    titleGujarati: 'ભાવનગરમાં બાળ-ભિક્ષુક મુક્ત અભિયાન : પિતાને શ્રદ્ધાંજલિ આપવા દીકરીની આગવી પહેલ',
     titleEnglish: 'Child Beggar-Free Movement in Bhavnagar: Unique Initiative by Daughter Puja Pandit Jani',
     publication: 'Regional Press Bhavnagar',
     date: 'Field Report',
-    badge: 'Fatherâ€™s Tribute',
+    badge: 'Father’s Tribute',
     summary:
-      'Report on the grassroots intervention across Bhavnagarâ€™s Aatabhai Chowk, Gadhediya Field, Tilaknagar, and Balhanuman areas, successfully preventing child labor and petty crime through education.',
+      'Report on the grassroots intervention across Bhavnagar’s Aatabhai Chowk, Gadhediya Field, Tilaknagar, and Balhanuman areas, successfully preventing child labor and petty crime through education.',
     image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425058/SPC/news-articles/article-2.jpg',
     category: 'Regional Press',
   },
   {
     id: 'news-methodology-framework',
-    titleGujarati: 'àª†àª°à«àªŸàª¿àª¸à«àªŸ àªªà«‚àªœàª¾ àªªàª‚àª¡àª¿àª¤-àªœàª¾àª¨à«€àª¨à«àª‚ àª®àª¾àª¨àªµàª¸à«‡àªµàª¾ àª…àª­àª¿àª¯àª¾àª¨ àª…àª¨à«‡ àª…àª®àª²à«€àª•àª°àª£ àªªàª—àª²àª¾àª‚',
+    titleGujarati: 'આર્ટિસ્ટ પૂજા પંડિત-જાનીનું માનવસેવા અભિયાન અને અમલીકરણ પગલાં',
     titleEnglish: 'Operational Framework: How 82+ Children Were Successfully Integrated into Mainstream Schooling',
     publication: 'Divya Bhaskar Special Report',
     date: 'Analytical Report',
@@ -357,8 +357,8 @@ export const newsArticles: NewsArticle[] = [
   },
   {
     id: 'news-full-page-bhavnagar',
-    titleGujarati: 'àª­àª¾àªµàª¨àª—àª°àª®àª¾àª‚ àª¬àª¾àª³-àª­àª¿àª•à«àª·à«àª• àª®à«àª•à«àª¤ àª…àª­àª¿àª¯àª¾àª¨àª¨à«€ àªµàª¿àª¸à«àª¤à«ƒàª¤ àª¸àª«àª³àª¤àª¾',
-    titleEnglish: 'Comprehensive Media Feature on the Transformation of Bhavnagarâ€™s Street Children',
+    titleGujarati: 'ભાવનગરમાં બાળ-ભિક્ષુક મુક્ત અભિયાનની વિસ્તૃત સફળતા',
+    titleEnglish: 'Comprehensive Media Feature on the Transformation of Bhavnagar’s Street Children',
     publication: 'Gujarat Regional Press',
     date: 'Community Report',
     badge: 'Citywide Impact',
@@ -411,7 +411,7 @@ export const transparencyCards = [
 export const events = [
   {
     date: 'Ongoing',
-    title: 'Community Outreach â€” Bhavnagar',
+    title: 'Community Outreach — Bhavnagar',
     location: 'Bhavnagar, Gujarat',
     body: 'Regular outreach connecting with children and families across the city.',
   },

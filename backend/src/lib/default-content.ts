@@ -45,13 +45,13 @@ export const defaultVideoStories: VideoStory[] = [
   {
     id: 'collector-appreciation',
     title: 'Official Commendation: Collector of Bhavnagar (IAS Manish Bansal)',
-    subtitle: 'District Collector IAS Manish Bansal appreciates Shree Padm Charitable Trustâ€™s mission',
+    subtitle: 'District Collector IAS Manish Bansal appreciates Shree Padm Charitable Trust’s mission',
     category: 'District Administration',
     badge: 'Official Commendation',
     location: 'Collector Office, Bhavnagar, Gujarat',
     situation: 'Addressing child begging through coordinated administrative and social action.',
     intervention:
-      'District Collector IAS Manish Bansal reviews the field methodology and applauds the trustâ€™s rehabilitation work.',
+      'District Collector IAS Manish Bansal reviews the field methodology and applauds the trust’s rehabilitation work.',
     outcome:
       'Strengthened administrative support and citywide encouragement for making Bhavnagar child beggar-free.',
     quote:
@@ -71,7 +71,7 @@ export const defaultVideoStories: VideoStory[] = [
     location: 'Gujarat Police Headquarters, Bhavnagar',
     situation: 'Promoting community awareness and strong legal protection for vulnerable street children.',
     intervention:
-      'The Inspector General of Police (IG), Bhavnagar Range, delivers an official address supporting the trustâ€™s mission.',
+      'The Inspector General of Police (IG), Bhavnagar Range, delivers an official address supporting the trust’s mission.',
     outcome:
       'Enhanced police collaboration and heightened public vigilance against child exploitation.',
     quote:
