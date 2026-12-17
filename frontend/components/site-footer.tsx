@@ -106,7 +106,20 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-primary-foreground/15 pt-6 text-sm text-primary-foreground/60 sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {new Date().getFullYear()} {org.name}. All rights reserved.</p>
+          <div className="space-y-1">
+            <p>&copy; {new Date().getFullYear()} {org.name}. All rights reserved.</p>
+            <p className="text-xs text-primary-foreground/60">
+              Developed, designed &amp; managed by{' '}
+              <a
+                href="https://pruthvi-surati.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-primary-foreground/85 underline underline-offset-4 transition-colors hover:text-primary-foreground"
+              >
+                Pruthvi Surati
+              </a>
+            </p>
+          </div>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/contact" className="transition-colors hover:text-primary-foreground">Field Location & Contact</Link>
             <Link href="/volunteer" className="transition-colors hover:text-primary-foreground">Join as Volunteer</Link>
