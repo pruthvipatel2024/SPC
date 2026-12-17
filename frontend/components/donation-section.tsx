@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Image from 'next/image'
-import { ShieldCheck, ReceiptText, Info, Copy, Check, Smartphone, ExternalLink } from 'lucide-react'
+import { ShieldCheck, ReceiptText, Copy, Check, Smartphone, ExternalLink } from 'lucide-react'
 import { org } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
 
@@ -88,14 +88,7 @@ export function DonationSection() {
               <ReceiptText className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
               <span className="text-sm leading-relaxed text-primary-foreground/80">
                 Direct UPI transfer to Shree Padm Charitable Trust&rsquo;s official
-                Union Bank of India account ({org.upiId}).
-              </span>
-            </li>
-            <li className="flex items-start gap-3">
-              <Info className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
-              <span className="text-sm leading-relaxed text-primary-foreground/80">
-                Any applicable tax-benefit information will be shown here only once
-                verified by the organization.
+                account ({org.upiId}).
               </span>
             </li>
           </ul>
