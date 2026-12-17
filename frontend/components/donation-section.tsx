@@ -1,19 +1,67 @@
 'use client'
 
 import { useState } from 'react'
-import { Heart, ShieldCheck, ReceiptText, Info } from 'lucide-react'
-import { donationTiers, org } from '@/lib/content'
+import Image from 'next/image'
+import { ShieldCheck, ReceiptText, Info, Copy, Check, Smartphone, ExternalLink } from 'lucide-react'
+import { org } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
-import { FieldError, FormBanner } from '@/components/ui/form-feedback'
-import { cn } from '@/lib/utils'
+
+/*
+ * Previous tiered donation form (commented out until online gateway / Razorpay is enabled):
+ *
+ * import { Heart } from 'lucide-react'
+ * import { donationTiers } from '@/lib/content'
+ * import { FieldError, FormBanner } from '@/components/ui/form-feedback'
+ * import { cn } from '@/lib/utils'
+ *
+ * const [selected, setSelected] = useState<number | null>(1000)
+ * const [custom, setCustom] = useState('')
+ * const [notice, setNotice] = useState<string | null>(null)
+ * const [amountError, setAmountError] = useState<string | undefined>()
+ * const amount = custom ? Number(custom) : selected
+ */
 
 export function DonationSection() {
-  const [selected, setSelected] = useState<number | null>(1000)
-  const [custom, setCustom] = useState('')
-  const [notice, setNotice] = useState<string | null>(null)
-  const [amountError, setAmountError] = useState<string | undefined>()
+  const [copied, setCopied] = useState(false)
 
-  const amount = custom ? Number(custom) : selected
+  const upiParams = new URLSearchParams({
+    pa: org.upiId,
+    pn: org.name,
+    cu: 'INR',
+  }).toString()
+
+  const upiApps = [
+    {
+      name: 'Google Pay',
+      href: `tez://upi/pay?${upiParams}`,
+      badge: 'GPay',
+    },
+    {
+      name: 'PhonePe',
+      href: `phonepe://pay?${upiParams}`,
+      badge: 'PhonePe',
+    },
+    {
+      name: 'Paytm',
+      href: `paytmmp://pay?${upiParams}`,
+      badge: 'Paytm',
+    },
+    {
+      name: 'Amazon Pay / Other UPI',
+      href: `upi://pay?${upiParams}`,
+      badge: 'All UPI',
+    },
+  ]
+
+  const copyUpiId = async () => {
+    try {
+      await navigator.clipboard.writeText(org.upiId)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      // Clipboard API may be unavailable on insecure contexts
+    }
+  }
 
   return (
     <section id="donate" className="scroll-mt-20 bg-primary text-primary-foreground">
@@ -39,8 +87,8 @@ export function DonationSection() {
             <li className="flex items-start gap-3">
               <ReceiptText className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
               <span className="text-sm leading-relaxed text-primary-foreground/80">
-                Receipt and donation details will be provided once a secure payment
-                gateway is connected.
+                Direct UPI transfer to Shree Padm Charitable Trust&rsquo;s official
+                Union Bank of India account ({org.upiId}).
               </span>
             </li>
             <li className="flex items-start gap-3">
@@ -55,81 +103,87 @@ export function DonationSection() {
 
         <Reveal delay={0.1}>
           <div className="rounded-3xl bg-background p-6 text-foreground shadow-xl sm:p-8">
-            <h3 className="font-serif text-xl">Choose an amount</h3>
-            <div className="mt-5 grid grid-cols-2 gap-3">
-              {donationTiers.map((tier) => (
-                <button
-                  key={tier.amount}
-                  type="button"
-                  onClick={() => {
-                    setSelected(tier.amount)
-                    setCustom('')
-                    setAmountError(undefined)
-                    setNotice(null)
-                  }}
-                  className={cn(
-                    'rounded-2xl border p-4 text-left transition-colors',
-                    selected === tier.amount && !custom
-                      ? 'border-primary bg-primary/5'
-                      : 'border-border hover:border-primary/40',
-                  )}
-                >
-                  <span className="block font-serif text-2xl text-primary">{tier.label}</span>
-                  <span className="mt-1 block text-xs leading-snug text-muted-foreground">{tier.note}</span>
-                </button>
-              ))}
+            <div className="text-center">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+                Official Trust UPI QR
+              </p>
+              <h3 className="mt-1.5 font-serif text-xl sm:text-2xl">
+                Scan &amp; Pay via any UPI App
+              </h3>
             </div>
 
-            <div className="mt-4">
-              <label htmlFor="custom-amount" className="mb-1.5 block text-sm font-medium">
-                Custom amount
-              </label>
-              <div className="flex items-center rounded-xl border border-border bg-background px-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-                <span className="text-muted-foreground">&#8377;</span>
-                <input
-                  id="custom-amount"
-                  type="number"
-                  min={1}
-                  inputMode="numeric"
-                  value={custom}
-                  onChange={(e) => {
-                    setCustom(e.target.value)
-                    setSelected(null)
-                    setAmountError(undefined)
-                    setNotice(null)
-                  }}
-                  placeholder="Enter amount"
-                  className="w-full bg-transparent px-2 py-3 text-sm outline-none"
+            {/* Official QR Code */}
+            <div className="mt-5 flex justify-center">
+              <div className="relative aspect-[3/4] w-60 overflow-hidden rounded-2xl border border-border bg-white shadow-sm sm:w-64">
+                <Image
+                  src={org.upiQrImage}
+                  alt="Official UPI QR Code for Shree Padm Charitable Trust (88222601@ubin)"
+                  fill
+                  sizes="256px"
+                  className="object-contain"
                 />
               </div>
-              <FieldError message={amountError} />
             </div>
 
-            <button
-              type="button"
-              className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-full bg-accent px-6 py-3.5 text-sm font-semibold text-accent-foreground transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
-              onClick={() => {
-                if (!amount || amount <= 0 || Number.isNaN(amount)) {
-                  setAmountError('Please choose a tier or enter a valid amount.')
-                  setNotice(null)
-                  return
-                }
-                setAmountError(undefined)
-                setNotice(
-                  `Thank you! Secure online payments (UPI / Razorpay / Stripe) will be enabled here soon. Your intended contribution: \u20B9${amount}.`,
-                )
-              }}
-            >
-              <Heart className="h-4 w-4" aria-hidden="true" />
-              Donate {amount && amount > 0 ? `\u20B9${amount}` : 'Now'}
-            </button>
+            {/* Copy UPI ID Bar */}
+            <div className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-border bg-secondary/40 px-4 py-3">
+              <div className="min-w-0">
+                <span className="block text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                  Official UPI ID
+                </span>
+                <span className="block truncate font-mono text-sm font-semibold text-foreground">
+                  {org.upiId}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={copyUpiId}
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/25 bg-background px-3.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    Copied
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    Copy ID
+                  </>
+                )}
+              </button>
+            </div>
 
-            <FormBanner variant="info" message={notice} className="mt-4" />
+            {/* Direct Mobile UPI App Buttons */}
+            <div className="mt-6">
+              <p className="mb-3 flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <Smartphone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                Tap to open UPI app on mobile
+              </p>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {upiApps.map((app) => (
+                  <a
+                    key={app.name}
+                    href={app.href}
+                    className="group flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-all hover:border-primary/40 hover:bg-primary/5"
+                  >
+                    <span>{app.name}</span>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
+                      {app.badge}
+                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                    </span>
+                  </a>
+                ))}
+              </div>
+            </div>
 
-            <p className="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
-              Online payments are not yet live. This form is ready for a secure
-              gateway (UPI / Razorpay / Stripe). To contribute now, contact us at{' '}
-              <a href={`mailto:${org.email}`} className="font-medium text-primary underline underline-offset-2">
+            <p className="mt-5 text-center text-xs leading-relaxed text-muted-foreground">
+              On mobile, tap any app above to open it directly—simply enter your
+              contribution amount and UPI PIN. For queries, email{' '}
+              <a
+                href={`mailto:${org.email}`}
+                className="font-medium text-primary underline underline-offset-2"
+              >
                 {org.email}
               </a>
               .

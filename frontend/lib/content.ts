@@ -24,6 +24,9 @@ export const org = {
   whatsapp: '+917383956161',
   addressLines: ['Bhavnagar, Gujarat, India'],
   mapQuery: 'Bhavnagar, Gujarat, India',
+  upiId: '88222601@ubin',
+  upiQrImage:
+    'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797501753/SPC/images/upi-qr.jpg',
 }
 
 export const navLinks = [
