@@ -33,7 +33,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-border bg-primary text-primary-foreground">
-      <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 pt-16 pb-28 sm:px-8 lg:pb-16">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.5fr_1fr_1fr]">
           <div>
             <Link href="/" className="rounded-xl bg-background/95 p-3 [display:inline-block] transition-transform hover:scale-[1.02]">
