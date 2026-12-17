@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { Analytics } from '@vercel/analytics/next'
 import { Inter, Playfair_Display, Noto_Sans_Devanagari } from 'next/font/google'
 import { SiteNav } from '@/components/site-nav'
 import { SiteFooter } from '@/components/site-footer'
@@ -116,6 +117,7 @@ export default function RootLayout({
         {children}
         <SiteFooter />
         <MobileDonateBar />
+        {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>
   )
