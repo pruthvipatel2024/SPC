@@ -255,7 +255,7 @@ export const founder = {
   name: 'Puja Pandit Jani',
   role: 'Founder & Managing Trustee',
   titles: 'Gold Medalist Painting Artist • National Iconic Woman (2019) • Nari Ratna Awardee (2017)',
-  bio: 'Daughter of respected educator and social reformer Late Arvindbhai Pandit. Continuing her family’s legacy of public service, she initiated the mission to make Bhavnagar free of child begging. Her grassroots model has rehabilitated 82+ children into formal schooling and garnered commendation from Gujarat Home Minister Harsh Sanghavi and Prime Minister Narendra Modi.',
+  bio: 'Daughter of respected educator and social reformer Late Arvindbhai Pandit, she continued her family’s legacy of public service by initiating the mission to make Bhavnagar free of child begging. Her grassroots model has rehabilitated 82+ children into formal schooling and garnered commendation from Gujarat Home Minister Harsh Sanghavi and Prime Minister Narendra Modi.',
   image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425062/SPC/news-articles/article-8.jpg',
   address: 'Bhavnagar, Gujarat',
   phone: '7211112411',
@@ -282,7 +282,7 @@ export const newsArticles: NewsArticle[] = [
     date: 'Ahmedabad Edition',
     badge: '82 Children Milestone',
     summary:
-      'Front-page coverage on Divya Bhaskar’s Monday Positive. Highlights Puja Pandit Jani’s comprehensive model providing clean drinking water, uniforms, teachers, and rickshaw transportation to children. Gujarat Home Minister Harsh Sanghavi praised the initiative and recommended its implementation at the state level.',
+      'Front-page coverage in Divya Bhaskar’s Monday Positive highlighting Puja Pandit Jani’s comprehensive model providing clean drinking water, uniforms, teachers, and rickshaw transportation to children. Gujarat Home Minister Harsh Sanghavi praised the initiative and recommended its implementation at the state level.',
     image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425060/SPC/news-articles/article-5.jpg',
     category: 'Divya Bhaskar',
   },
@@ -306,7 +306,7 @@ export const newsArticles: NewsArticle[] = [
     date: 'Special Edition',
     badge: 'Inspiring Legacy',
     summary:
-      'Traces the inspirational roots back to 1982 when her father Arvindbhai Pandit established a village school in Vikliya. Highlights Prime Minister Narendra Modi’s appreciation letter and recognition of Puja Jani’s humanitarian artistry and mission.',
+      'This feature traces her inspirational roots back to 1982 when her father Arvindbhai Pandit established a village school in Vikliya, and highlights Prime Minister Narendra Modi’s appreciation letter and recognition of Puja Jani’s humanitarian artistry and mission.',
     image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425059/SPC/news-articles/article-3.jpg',
     category: 'Gujarat Chhaya',
   },
@@ -318,7 +318,7 @@ export const newsArticles: NewsArticle[] = [
     date: 'Bhavnagar Edition',
     badge: 'State Recognition',
     summary:
-      'Details the step-by-step methodology: police coordination with B-Division PI Anand Desai and Lady Constable Chetna Jani, child documentation, parental counseling, and school transport assistance.',
+      'This report details the step-by-step methodology: police coordination with B-Division PI Anand Desai and Lady Constable Chetna Jani, child documentation, parental counseling, and school transport assistance.',
     image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425061/SPC/news-articles/article-6.jpg',
     category: 'Divya Bhaskar',
   },
@@ -330,7 +330,7 @@ export const newsArticles: NewsArticle[] = [
     date: 'Humanitarian Profile',
     badge: 'National Awardee',
     summary:
-      'Profiles Gold Medalist Artist and National Iconic Woman awardee Puja Pandit Jani’s early initiative "Harsharvind Group" and street-level drives ensuring clean clothes, hygiene, medical care, and food for street children.',
+      'This profile highlights Gold Medalist Artist and National Iconic Woman awardee Puja Pandit Jani’s early initiative "Harsharvind Group" and street-level drives ensuring clean clothes, hygiene, medical care, and food for street children.',
     image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425057/SPC/news-articles/article-1.jpg',
     category: 'Saurashtra Aaspas',
   },
@@ -354,7 +354,7 @@ export const newsArticles: NewsArticle[] = [
     date: 'Analytical Report',
     badge: 'Action Framework',
     summary:
-      'An analytical breakdown of the 4 pillar action plan: Police Department Alignment, Parental Economic Support (Pushcarts/Vending), Official School Enrollment & Aadhaar ID Documentation, and Transportation & Hygiene.',
+      'An analytical breakdown of the 4-pillar action plan: Police Department Alignment, Parental Economic Support (Pushcarts/Vending), Official School Enrollment & Aadhaar ID Documentation, and Transportation & Hygiene.',
     image: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425062/SPC/news-articles/article-7.jpg',
     category: 'Divya Bhaskar',
   },

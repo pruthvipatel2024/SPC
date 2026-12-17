@@ -20,7 +20,7 @@ export default async function StoriesPage() {
       <PageHeader
         eyebrow="Voices from the Field"
         title="Official Commendations & Field Stories."
-        subtitle="Watch official statements by District Collector IAS Manish Bansal, the IG of Bhavnagar, and real footage documenting how vulnerable street children are given a pathway to school."
+        subtitle="Watch official addresses from District Collector IAS Manish Bansal and the IG of Bhavnagar, alongside real footage documenting how vulnerable street children are given a pathway to school."
       />
       <StoriesSection initialStories={stories} />
 

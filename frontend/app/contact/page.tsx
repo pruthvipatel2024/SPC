@@ -15,7 +15,7 @@ export default function ContactPage() {
     <main>
       <PageHeader
         eyebrow="Reach Us"
-        title="We Are Always Open for Conversation."
+        title="We Are Always Open to Conversation."
         subtitle="Whether you want to volunteer, contribute, report a child in need of schooling, or visit our field operations in Bhavnagar, get in touch with us."
       />
       <ContactSection />

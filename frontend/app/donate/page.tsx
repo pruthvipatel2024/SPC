@@ -27,7 +27,7 @@ export default function DonatePage() {
       <section className="border-t border-border bg-secondary/20 py-16 text-center">
         <div className="mx-auto max-w-3xl px-5 sm:px-8">
           <h2 className="font-serif text-2xl font-medium text-foreground sm:text-3xl">
-            Need assistance or customized CSR contribution?
+            Need assistance or a customized CSR contribution?
           </h2>
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">
             For institutional contributions, CSR partnerships, or direct banking verification, speak directly with our trustees.
