@@ -6,6 +6,57 @@ import { ShieldCheck, ReceiptText, Info, Copy, Check, Smartphone, ExternalLink }
 import { org } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
 
+function GooglePayIcon() {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-white shadow-2xs" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5">
+        <path fill="#4285F4" d="M21.8 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.5c-.2 1.2-1 2.3-2 3v2.5h3.2c1.9-1.7 3.1-4.3 3.1-7.3z" />
+        <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.5l-3.2-2.5c-.9.6-2.1 1-3.5 1-2.7 0-4.9-1.8-5.7-4.2H3v2.6C4.7 19.8 8.1 22 12 22z" />
+        <path fill="#FBBC05" d="M6.3 13.8c-.2-.6-.3-1.2-.3-1.8s.1-1.2.3-1.8V7.6H3C2.4 8.9 2 10.4 2 12s.4 3.1 1 4.4l3.3-2.6z" />
+        <path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.9 1.5l2.9-2.9C17 3 14.7 2 12 2 8.1 2 4.7 4.2 3 7.6l3.3 2.6C7.1 7.8 9.3 6 12 6z" />
+      </svg>
+    </span>
+  )
+}
+
+function PhonePeIcon() {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#5F259F] text-white shadow-2xs" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5" fill="none">
+        <path
+          d="M7 6.5h9.5M14 6.5v11M9.5 6.5v5.8c0 1.8 1.3 2.7 3.2 2.7 1 0 1.8-.3 2.3-.7"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  )
+}
+
+function PaytmIcon() {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#002970] text-white shadow-2xs" aria-hidden="true">
+      <span className="font-sans text-[10px] font-extrabold tracking-tight">
+        <span className="text-white">P</span>
+        <span className="text-[#00BAF2]">₹</span>
+      </span>
+    </span>
+  )
+}
+
+function AllUpiIcon() {
+  return (
+    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-white shadow-2xs" aria-hidden="true">
+      <svg viewBox="0 0 24 24" className="h-4.5 w-4.5">
+        <polygon points="10,4 18,12 10,20 12.2,12" fill="#F37E20" />
+        <polygon points="6,4 14,12 6,20 8.2,12" fill="#097939" />
+      </svg>
+    </span>
+  )
+}
+
 /*
  * Previous tiered donation form (commented out until online gateway / Razorpay is enabled):
  *
@@ -34,22 +85,22 @@ export function DonationSection() {
     {
       name: 'Google Pay',
       href: `tez://upi/pay?${upiParams}`,
-      badge: 'GPay',
+      icon: GooglePayIcon,
     },
     {
       name: 'PhonePe',
       href: `phonepe://pay?${upiParams}`,
-      badge: 'PhonePe',
+      icon: PhonePeIcon,
     },
     {
       name: 'Paytm',
       href: `paytmmp://pay?${upiParams}`,
-      badge: 'Paytm',
+      icon: PaytmIcon,
     },
     {
-      name: 'Amazon Pay / Other UPI',
+      name: 'Amazon Pay / UPI',
       href: `upi://pay?${upiParams}`,
-      badge: 'All UPI',
+      icon: AllUpiIcon,
     },
   ]
 
@@ -173,19 +224,25 @@ export function DonationSection() {
                 Tap to open UPI app on mobile
               </p>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {upiApps.map((app) => (
-                  <a
-                    key={app.name}
-                    href={app.href}
-                    className="group flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-3 text-sm font-semibold text-foreground transition-all hover:border-primary/40 hover:bg-primary/5"
-                  >
-                    <span>{app.name}</span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-0.5 text-[11px] font-semibold text-primary">
-                      {app.badge}
-                      <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                    </span>
-                  </a>
-                ))}
+                {upiApps.map((app) => {
+                  const AppIcon = app.icon
+                  return (
+                    <a
+                      key={app.name}
+                      href={app.href}
+                      className="group flex items-center justify-between gap-2 rounded-2xl border border-border bg-card px-3.5 py-2.5 text-sm font-semibold text-foreground transition-all hover:border-primary/40 hover:bg-primary/5"
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <AppIcon />
+                        <span className="truncate">{app.name}</span>
+                      </span>
+                      <ExternalLink
+                        className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  )
+                })}
               </div>
             </div>
 
