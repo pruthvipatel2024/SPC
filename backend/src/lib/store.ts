@@ -14,12 +14,12 @@ export type SiteImages = {
   aboutImage: string
 }
 
-export const defaultSiteImages: SiteImages = {
+const defaultSiteImages: SiteImages = {
   heroImage: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425045/SPC/images/hero.png',
   aboutImage: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425046/SPC/images/about.png',
 }
 
-export type PageViewRecord = {
+type PageViewRecord = {
   id: string
   path: string
   referrer: string
@@ -466,6 +466,21 @@ export async function getTrafficStats(days = 14): Promise<TrafficStats> {
   }
 }
 
+function mapVolunteerRow(r: Record<string, unknown>): VolunteerRecord {
+  return {
+    id: String(r.id),
+    name: String(r.name),
+    phone: String(r.phone),
+    email: String(r.email),
+    city: String(r.city || ''),
+    interest: String(r.interest || ''),
+    availability: String(r.availability || ''),
+    message: String(r.message || ''),
+    status: (r.status as VolunteerStatus) || 'New',
+    createdAt: new Date(String(r.created_at)).toISOString(),
+  }
+}
+
 export async function createVolunteer(input: {
   name: string
   phone: string
@@ -491,19 +506,7 @@ export async function createVolunteer(input: {
       VALUES (${name}, ${phone}, ${email}, ${city}, ${interest}, ${availability}, ${message})
       RETURNING id, name, phone, email, city, interest, availability, message, status, created_at
     `
-    const r = rows[0]
-    return {
-      id: String(r.id),
-      name: String(r.name),
-      phone: String(r.phone),
-      email: String(r.email),
-      city: String(r.city || ''),
-      interest: String(r.interest || ''),
-      availability: String(r.availability || ''),
-      message: String(r.message || ''),
-      status: (r.status as VolunteerStatus) || 'New',
-      createdAt: new Date(String(r.created_at)).toISOString(),
-    }
+    return mapVolunteerRow(rows[0])
   }
 
   const local = await readLocalStore()
@@ -535,18 +538,7 @@ export async function getVolunteers(): Promise<VolunteerRecord[]> {
         ORDER BY created_at DESC
         LIMIT 1000
       `
-      return rows.map((r) => ({
-        id: String(r.id),
-        name: String(r.name),
-        phone: String(r.phone),
-        email: String(r.email),
-        city: String(r.city || ''),
-        interest: String(r.interest || ''),
-        availability: String(r.availability || ''),
-        message: String(r.message || ''),
-        status: (r.status as VolunteerStatus) || 'New',
-        createdAt: new Date(String(r.created_at)).toISOString(),
-      }))
+      return rows.map((r) => mapVolunteerRow(r))
     } catch {
       return []
     }

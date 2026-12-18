@@ -15,7 +15,7 @@ export type AdminSession = {
   exp: number
 }
 
-export function getAuthConfig() {
+function getAuthConfig() {
   const isProd = process.env.NODE_ENV === 'production'
   const email = process.env.ADMIN_EMAIL?.trim() || ''
   const password = process.env.ADMIN_PASSWORD?.trim() || ''
@@ -59,7 +59,7 @@ export function hashPassword(password: string): string {
   return `${salt}:${derived}`
 }
 
-export function verifyPasswordHash(password: string, storedHash: string): boolean {
+function verifyPasswordHash(password: string, storedHash: string): boolean {
   const parts = storedHash.split(':')
   if (parts.length !== 2) return false
   const [salt, expectedHex] = parts
@@ -110,7 +110,7 @@ export function verifySessionToken(token: string | undefined): AdminSession | nu
   }
 }
 
-export async function ensureInitialAdminSeeded(): Promise<void> {
+async function ensureInitialAdminSeeded(): Promise<void> {
   const cfg = getAuthConfig()
   if (!cfg.email || !cfg.password) return
   const count = await countAdminUsers()

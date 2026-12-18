@@ -6,9 +6,13 @@ import { MapPin, Phone, Mail, MessageCircle, CheckCircle2 } from 'lucide-react'
 import { InstagramIcon } from '@/components/social-icons'
 import { org, contactReasons } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
-import { FieldError, getFieldClass } from '@/components/ui/form-feedback'
-
-const labelClass = 'mb-1.5 block text-sm font-medium text-foreground'
+import {
+  FormField,
+  focusFirstErrorField,
+  getFieldClass,
+  isValidEmail,
+  isValidPhone,
+} from '@/components/ui/form-feedback'
 
 type ContactErrors = Partial<Record<'name' | 'phone' | 'email' | 'message', string>>
 
@@ -30,12 +34,12 @@ export function ContactSection() {
     const message = String(fd.get('message') || '').trim()
 
     if (!name) errors.name = 'Please enter your name.'
-    if (phone && phone.replace(/\D/g, '').length < 7) {
+    if (phone && !isValidPhone(phone)) {
       errors.phone = 'Please enter a valid phone number.'
     }
     if (!email) {
       errors.email = 'Please enter your email address.'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    } else if (!isValidEmail(email)) {
       errors.email = 'Please enter a valid email address.'
     }
     if (!message) errors.message = 'Please enter your message.'
@@ -150,9 +154,7 @@ export function ContactSection() {
                     const errors = validate(fd)
                     if (Object.keys(errors).length > 0) {
                       setFieldErrors(errors)
-                      const firstKey = Object.keys(errors)[0]
-                      const el = form.querySelector(`[name="${firstKey}"]`) as HTMLElement | null
-                      el?.focus()
+                      focusFirstErrorField(form, errors)
                       return
                     }
                     setFieldErrors({})
@@ -161,8 +163,7 @@ export function ContactSection() {
                   className="space-y-5"
                 >
                   <h3 className="font-serif text-xl text-foreground">Send a message</h3>
-                  <div>
-                    <label htmlFor="c-name" className={labelClass}>Name</label>
+                  <FormField htmlFor="c-name" label="Name" error={fieldErrors.name}>
                     <input
                       id="c-name"
                       name="name"
@@ -171,11 +172,9 @@ export function ContactSection() {
                       className={getFieldClass(Boolean(fieldErrors.name))}
                       placeholder="Your name"
                     />
-                    <FieldError message={fieldErrors.name} />
-                  </div>
+                  </FormField>
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="c-phone" className={labelClass}>Phone</label>
+                    <FormField htmlFor="c-phone" label="Phone" error={fieldErrors.phone}>
                       <input
                         id="c-phone"
                         name="phone"
@@ -185,10 +184,8 @@ export function ContactSection() {
                         className={getFieldClass(Boolean(fieldErrors.phone))}
                         placeholder="Phone number"
                       />
-                      <FieldError message={fieldErrors.phone} />
-                    </div>
-                    <div>
-                      <label htmlFor="c-email" className={labelClass}>Email</label>
+                    </FormField>
+                    <FormField htmlFor="c-email" label="Email" error={fieldErrors.email}>
                       <input
                         id="c-email"
                         name="email"
@@ -198,20 +195,17 @@ export function ContactSection() {
                         className={getFieldClass(Boolean(fieldErrors.email))}
                         placeholder="you@example.com"
                       />
-                      <FieldError message={fieldErrors.email} />
-                    </div>
+                    </FormField>
                   </div>
-                  <div>
-                    <label htmlFor="c-reason" className={labelClass}>Reason for contact</label>
+                  <FormField htmlFor="c-reason" label="Reason for contact">
                     <select id="c-reason" name="reason" className={getFieldClass()} defaultValue="">
                       <option value="" disabled>Select a reason</option>
                       {contactReasons.map((r) => (
                         <option key={r}>{r}</option>
                       ))}
                     </select>
-                  </div>
-                  <div>
-                    <label htmlFor="c-message" className={labelClass}>Message</label>
+                  </FormField>
+                  <FormField htmlFor="c-message" label="Message" error={fieldErrors.message}>
                     <textarea
                       id="c-message"
                       name="message"
@@ -221,8 +215,7 @@ export function ContactSection() {
                       className={getFieldClass(Boolean(fieldErrors.message))}
                       placeholder="How can we help?"
                     />
-                    <FieldError message={fieldErrors.message} />
-                  </div>
+                  </FormField>
                   <button
                     type="submit"
                     className="w-full rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition-transform hover:-translate-y-0.5"

@@ -1,10 +1,11 @@
 'use client'
 
+import type { ReactNode } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { AlertCircle, Info } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
-export const baseFieldClass =
+const baseFieldClass =
   'w-full rounded-xl border bg-background px-4 py-3 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground/70'
 
 export function getFieldClass(hasError?: boolean, extra?: string) {
@@ -14,6 +15,46 @@ export function getFieldClass(hasError?: boolean, extra?: string) {
       ? 'border-destructive bg-destructive/[0.03] focus:border-destructive focus:ring-2 focus:ring-destructive/20'
       : 'border-border focus:border-primary focus:ring-2 focus:ring-primary/20',
     extra,
+  )
+}
+
+export function isValidEmail(email: string): boolean {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+}
+
+export function isValidPhone(phone: string): boolean {
+  return phone.replace(/\D/g, '').length >= 7
+}
+
+export function focusFirstErrorField(
+  form: HTMLFormElement,
+  errors: Record<string, string | undefined>,
+) {
+  const firstKey = Object.keys(errors).find((k) => Boolean(errors[k]))
+  if (!firstKey) return
+  const el = form.querySelector(`[name="${firstKey}"]`) as HTMLElement | null
+  el?.focus()
+}
+
+export function FormField({
+  htmlFor,
+  label,
+  error,
+  children,
+}: {
+  htmlFor: string
+  label: string
+  error?: string
+  children: ReactNode
+}) {
+  return (
+    <div>
+      <label htmlFor={htmlFor} className="mb-1.5 block text-sm font-medium text-foreground">
+        {label}
+      </label>
+      {children}
+      <FieldError message={error} />
+    </div>
   )
 }
 

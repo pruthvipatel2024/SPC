@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
  * Official logo emblem of Shree Padm Charitable Trust (S.P.C. Seva Trust).
  * Represents a parent and child figure nurtured within an open lotus blossom.
  */
-export function LogoMark({ className }: { className?: string }) {
+function LogoMark({ className }: { className?: string }) {
   return (
     <svg
       viewBox="0 0 200 200"
@@ -43,32 +43,6 @@ export function LogoMark({ className }: { className?: string }) {
         <path d="M 100 186 C 125 187 148 178 152 160 C 135 158 114 168 100 186 Z" />
       </g>
     </svg>
-  )
-}
-
-/**
- * Authentic PADM / पद्म brand unit as designed on official signage
- */
-export function PadmBrandBadge({ className, light = false }: { className?: string; light?: boolean }) {
-  return (
-    <span className={cn('inline-flex flex-col items-center justify-center leading-none text-center select-none', className)}>
-      <span
-        className={cn(
-          'font-sans text-[0.52rem] font-bold tracking-[0.34em] uppercase translate-x-[0.09em] transition-colors',
-          light ? 'text-accent-foreground' : 'text-accent',
-        )}
-      >
-        PADM
-      </span>
-      <span
-        className={cn(
-          'font-devanagari text-xl font-black tracking-normal transition-colors -mt-0.5',
-          light ? 'text-primary-foreground' : 'text-primary',
-        )}
-      >
-        पद्म
-      </span>
-    </span>
   )
 }
 

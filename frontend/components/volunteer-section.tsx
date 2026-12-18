@@ -5,9 +5,14 @@ import { motion, AnimatePresence } from 'motion/react'
 import { CheckCircle2 } from 'lucide-react'
 import { volunteerInterests } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
-import { FieldError, FormBanner, getFieldClass } from '@/components/ui/form-feedback'
-
-const labelClass = 'mb-1.5 block text-sm font-medium text-foreground'
+import {
+  FormBanner,
+  FormField,
+  focusFirstErrorField,
+  getFieldClass,
+  isValidEmail,
+  isValidPhone,
+} from '@/components/ui/form-feedback'
 
 type VolunteerErrors = Partial<Record<'name' | 'phone' | 'email', string>>
 
@@ -32,12 +37,12 @@ export function VolunteerSection() {
     if (!name) errors.name = 'Please enter your full name.'
     if (!phone) {
       errors.phone = 'Please enter your phone number.'
-    } else if (phone.replace(/\D/g, '').length < 7) {
+    } else if (!isValidPhone(phone)) {
       errors.phone = 'Please enter a valid phone number.'
     }
     if (!email) {
       errors.email = 'Please enter your email address.'
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    } else if (!isValidEmail(email)) {
       errors.email = 'Please enter a valid email address.'
     }
     return errors
@@ -112,9 +117,7 @@ export function VolunteerSection() {
                     const errors = validate(fd)
                     if (Object.keys(errors).length > 0) {
                       setFieldErrors(errors)
-                      const firstKey = Object.keys(errors)[0]
-                      const el = form.querySelector(`[name="${firstKey}"]`) as HTMLElement | null
-                      el?.focus()
+                      focusFirstErrorField(form, errors)
                       return
                     }
 
@@ -152,10 +155,7 @@ export function VolunteerSection() {
                   <h3 className="font-serif text-xl text-foreground">Become a volunteer</h3>
                   <FormBanner message={serverError} />
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                    <div>
-                      <label htmlFor="v-name" className={labelClass}>
-                        Full name
-                      </label>
+                    <FormField htmlFor="v-name" label="Full name" error={fieldErrors.name}>
                       <input
                         id="v-name"
                         name="name"
@@ -164,12 +164,8 @@ export function VolunteerSection() {
                         className={getFieldClass(Boolean(fieldErrors.name))}
                         placeholder="Your name"
                       />
-                      <FieldError message={fieldErrors.name} />
-                    </div>
-                    <div>
-                      <label htmlFor="v-phone" className={labelClass}>
-                        Phone
-                      </label>
+                    </FormField>
+                    <FormField htmlFor="v-phone" label="Phone" error={fieldErrors.phone}>
                       <input
                         id="v-phone"
                         name="phone"
@@ -179,12 +175,8 @@ export function VolunteerSection() {
                         className={getFieldClass(Boolean(fieldErrors.phone))}
                         placeholder="Phone number"
                       />
-                      <FieldError message={fieldErrors.phone} />
-                    </div>
-                    <div>
-                      <label htmlFor="v-email" className={labelClass}>
-                        Email
-                      </label>
+                    </FormField>
+                    <FormField htmlFor="v-email" label="Email" error={fieldErrors.email}>
                       <input
                         id="v-email"
                         name="email"
@@ -194,23 +186,16 @@ export function VolunteerSection() {
                         className={getFieldClass(Boolean(fieldErrors.email))}
                         placeholder="you@example.com"
                       />
-                      <FieldError message={fieldErrors.email} />
-                    </div>
-                    <div>
-                      <label htmlFor="v-city" className={labelClass}>
-                        City
-                      </label>
+                    </FormField>
+                    <FormField htmlFor="v-city" label="City">
                       <input
                         id="v-city"
                         name="city"
                         className={getFieldClass()}
                         placeholder="Bhavnagar"
                       />
-                    </div>
-                    <div>
-                      <label htmlFor="v-interest" className={labelClass}>
-                        Area of interest
-                      </label>
+                    </FormField>
+                    <FormField htmlFor="v-interest" label="Area of interest">
                       <select
                         id="v-interest"
                         name="interest"
@@ -226,11 +211,8 @@ export function VolunteerSection() {
                           </option>
                         ))}
                       </select>
-                    </div>
-                    <div>
-                      <label htmlFor="v-availability" className={labelClass}>
-                        Availability
-                      </label>
+                    </FormField>
+                    <FormField htmlFor="v-availability" label="Availability">
                       <select
                         id="v-availability"
                         name="availability"
@@ -244,12 +226,9 @@ export function VolunteerSection() {
                         <option>Weekends</option>
                         <option>Flexible</option>
                       </select>
-                    </div>
+                    </FormField>
                   </div>
-                  <div>
-                    <label htmlFor="v-message" className={labelClass}>
-                      Message
-                    </label>
+                  <FormField htmlFor="v-message" label="Message">
                     <textarea
                       id="v-message"
                       name="message"
@@ -257,7 +236,7 @@ export function VolunteerSection() {
                       className={getFieldClass()}
                       placeholder="Tell us a little about yourself"
                     />
-                  </div>
+                  </FormField>
                   <button
                     type="submit"
                     disabled={submitting}

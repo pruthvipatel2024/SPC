@@ -39,5 +39,11 @@ backend/src/scripts/
 **/next-env.d.ts
 next-env.d.ts
 
+# Local audit reports & key files
+code-audit-report.txt
+*.pem
+*.key
+
+
 
 .neon
