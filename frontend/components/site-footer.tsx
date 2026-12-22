@@ -109,14 +109,14 @@ export function SiteFooter() {
           <div className="space-y-1">
             <p>&copy; {new Date().getFullYear()} {org.name}. All rights reserved.</p>
             <p className="text-xs text-primary-foreground/60">
-              Designed, developed &amp; managed by{' '}
+              Designed, Developed &amp; Maintain by{' '}
               <a
                 href="https://pruthvi-surati.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="font-medium text-primary-foreground/85 underline underline-offset-4 transition-colors hover:text-primary-foreground"
               >
-                Pruthvi Surati
+                Pruthvi Surati & Team 
               </a>
             </p>
           </div>
