@@ -26,10 +26,13 @@ const devanagari = Noto_Sans_Devanagari({
   display: 'swap',
 })
 
-const SITE_URL = 'https://shreepadmacharitabletrust.org'
+const SITE_URL = 'https://padmtrust.co.in'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: './',
+  },
   title: {
     default: 'Shree Padm Charitable Trust — Building a Child Beggar-Free Bhavnagar',
     template: '%s | Shree Padm Charitable Trust',

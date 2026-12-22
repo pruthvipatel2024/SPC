@@ -1,11 +1,11 @@
 import type { MetadataRoute } from 'next'
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = 'https://shreepadmacharitabletrust.org'
-  const now = new Date()
+  const base = 'https://padmtrust.co.in'
+  const lastModified = '2026-12-22'
 
   const routes = [
-    { path: '', priority: 1.0, changeFrequency: 'weekly' as const },
+    { path: '/', priority: 1.0, changeFrequency: 'weekly' as const },
     { path: '/about', priority: 0.9, changeFrequency: 'monthly' as const },
     { path: '/our-work', priority: 0.9, changeFrequency: 'monthly' as const },
     { path: '/impact', priority: 0.8, changeFrequency: 'monthly' as const },
@@ -19,7 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return routes.map((r) => ({
     url: `${base}${r.path}`,
-    lastModified: now,
+    lastModified,
     changeFrequency: r.changeFrequency,
     priority: r.priority,
   }))
