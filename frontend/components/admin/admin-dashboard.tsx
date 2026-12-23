@@ -26,6 +26,8 @@ import {
   Phone,
   Mail,
   MapPin,
+  X,
+  Link2,
 } from 'lucide-react'
 import { Wordmark } from '@/components/logo'
 import { galleryFilters, type VideoStory, type GalleryImage } from '@/lib/content'
@@ -78,7 +80,33 @@ export function AdminDashboard({
   const [saving, setSaving] = useState(false)
   const [authVerified, setAuthVerified] = useState(true)
   const [uploadingKey, setUploadingKey] = useState<string | null>(null)
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null)
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+  const [showAddVideoForm, setShowAddVideoForm] = useState(false)
+  const [expandedUrlKeys, setExpandedUrlKeys] = useState<Record<string, boolean>>({})
+
+  const createEmptyVideo = (): VideoStory => ({
+    id: `story-${Date.now()}`,
+    title: '',
+    subtitle: '',
+    category: 'Ground Outreach',
+    badge: 'Field Work',
+    location: 'Bhavnagar, Gujarat',
+    situation: '',
+    intervention: '',
+    outcome: '',
+    quote: '',
+    description: '',
+    src: '',
+    poster: '',
+    durationLabel: 'Full Video',
+  })
+
+  const [newVideo, setNewVideo] = useState<VideoStory>(createEmptyVideo)
+
+  const toggleManualUrl = (key: string) => {
+    setExpandedUrlKeys((prev) => ({ ...prev, [key]: !prev[key] }))
+  }
 
   const verifySessionOrRedirect = useCallback(async () => {
     try {
@@ -208,33 +236,126 @@ export function AdminDashboard({
     key: string,
     onUrl: (url: string) => void,
   ) => {
+    const maxBytes = folder === 'videos' ? 100 * 1024 * 1024 : 10 * 1024 * 1024
+    if (file.size > maxBytes) {
+      notify(
+        'error',
+        folder === 'videos'
+          ? 'Video file is too large (max 100 MB).'
+          : 'Image file is too large (max 10 MB).',
+      )
+      return
+    }
+
     setUploadingKey(key)
+    setUploadProgress(0)
     try {
+      const sigRes = await fetch('/api/admin/upload-signature', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ folder }),
+      })
+
+      if (sigRes.status === 401) {
+        setAuthVerified(false)
+        window.location.replace('/admin/login')
+        return
+      }
+
+      if (sigRes.ok) {
+        const sig = (await sigRes.json()) as
+          | {
+              mode: 'cloudinary'
+              cloudName: string
+              apiKey: string
+              timestamp: string
+              signature: string
+              folder: string
+              resourceType: 'image' | 'video'
+            }
+          | { mode: 'proxy' }
+
+        if (sig.mode === 'cloudinary') {
+          const uploadedUrl = await new Promise<string>((resolve, reject) => {
+            const fd = new FormData()
+            fd.append('file', file)
+            fd.append('api_key', sig.apiKey)
+            fd.append('timestamp', sig.timestamp)
+            fd.append('folder', sig.folder)
+            fd.append('signature', sig.signature)
+
+            const xhr = new XMLHttpRequest()
+            xhr.open(
+              'POST',
+              `https://api.cloudinary.com/v1_1/${sig.cloudName}/${sig.resourceType}/upload`,
+            )
+            xhr.upload.onprogress = (e) => {
+              if (e.lengthComputable && e.total > 0) {
+                setUploadProgress(Math.round((e.loaded / e.total) * 100))
+              }
+            }
+            xhr.onload = () => {
+              try {
+                const body = JSON.parse(xhr.responseText) as {
+                  secure_url?: string
+                  error?: { message?: string }
+                }
+                if (xhr.status >= 200 && xhr.status < 300 && body.secure_url) {
+                  const optimized =
+                    body.secure_url.includes('/upload/') &&
+                    !body.secure_url.includes('/upload/f_auto')
+                      ? body.secure_url.replace('/upload/', '/upload/f_auto,q_auto:good/')
+                      : body.secure_url
+                  resolve(optimized)
+                } else {
+                  reject(new Error(body.error?.message || 'Cloud upload failed.'))
+                }
+              } catch {
+                reject(new Error('Invalid response from media server.'))
+              }
+            }
+            xhr.onerror = () => reject(new Error('Network error during upload.'))
+            xhr.send(fd)
+          })
+
+          onUrl(uploadedUrl)
+          notify('success', 'File uploaded from your device.')
+          return
+        }
+      }
+
+      // Fallback to backend proxy upload when Cloudinary is not configured
       const fd = new FormData()
       fd.append('file', file)
       fd.append('folder', folder)
-      const res = await fetch('/api/admin/upload', { method: 'POST', body: fd })
+      const res = await fetch('/api/admin/upload', {
+        method: 'POST',
+        credentials: 'same-origin',
+        body: fd,
+      })
       const data = (await res.json()) as { url?: string; error?: string }
       if (!res.ok || !data.url) {
         notify('error', data.error || 'Upload failed.')
         return
       }
       onUrl(data.url)
-      notify('success', 'File uploaded. Remember to click Save to publish changes.')
-    } catch {
-      notify('error', 'Upload request failed.')
+      notify('success', 'File uploaded from your device.')
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Upload request failed.')
     } finally {
       setUploadingKey(null)
+      setUploadProgress(null)
     }
   }
 
-  const saveVideosList = async () => {
+  const saveVideosList = async (nextVideos = videos) => {
     setSaving(true)
     try {
       const res = await fetch('/api/admin/videos', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ videos }),
+        body: JSON.stringify({ videos: nextVideos }),
       })
       if (!res.ok) throw new Error('Failed')
       notify('success', 'Video stories saved and published.')
@@ -279,27 +400,36 @@ export function AdminDashboard({
     }
   }
 
-  const addVideoStory = () => {
-    const id = `story-${Date.now()}`
-    setVideos((prev) => [
-      ...prev,
-      {
-        id,
-        title: 'New Field Video Story',
-        subtitle: 'Add a short subtitle describing this video',
-        category: 'Ground Outreach',
-        badge: 'Field Work',
-        location: 'Bhavnagar, Gujarat',
-        situation: '',
-        intervention: '',
-        outcome: '',
-        quote: '',
-        description: '',
-        src: '/videos/story-street-outreach.mp4',
-        poster: '/images/real-work-1.jpg',
-        durationLabel: 'Full Video',
-      },
-    ])
+  const openAddVideoForm = () => {
+    setNewVideo(createEmptyVideo())
+    setShowAddVideoForm(true)
+  }
+
+  const handleCreateVideoStory = async () => {
+    if (!newVideo.src.trim()) {
+      notify('error', 'Please upload a video file from your device first.')
+      return
+    }
+    if (!newVideo.title.trim()) {
+      notify('error', 'Please enter a title for the video story.')
+      return
+    }
+    const created: VideoStory = {
+      ...newVideo,
+      id: `story-${Date.now()}`,
+      title: newVideo.title.trim(),
+      subtitle: newVideo.subtitle.trim() || 'Field story from Shree Padm Charitable Trust',
+      category: newVideo.category.trim() || 'Ground Outreach',
+      location: newVideo.location.trim() || 'Bhavnagar, Gujarat',
+      description: newVideo.description.trim(),
+      src: newVideo.src.trim(),
+      poster: newVideo.poster.trim() || siteImages.heroImage || '/images/real-work-1.jpg',
+    }
+    const next = [created, ...videos]
+    setVideos(next)
+    setShowAddVideoForm(false)
+    setNewVideo(createEmptyVideo())
+    await saveVideosList(next)
   }
 
   const addGalleryPhoto = async () => {
@@ -724,7 +854,7 @@ export function AdminDashboard({
               <div className="flex flex-wrap gap-2.5">
                 <button
                   type="button"
-                  onClick={addVideoStory}
+                  onClick={openAddVideoForm}
                   className="inline-flex items-center gap-2 rounded-full border border-primary/30 px-4 py-2 text-xs font-semibold text-primary transition-colors hover:bg-primary/5"
                 >
                   <Plus className="h-4 w-4" />
@@ -732,7 +862,7 @@ export function AdminDashboard({
                 </button>
                 <button
                   type="button"
-                  onClick={saveVideosList}
+                  onClick={() => saveVideosList()}
                   disabled={saving}
                   className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-transform hover:-translate-y-0.5 disabled:opacity-60"
                 >
@@ -741,6 +871,224 @@ export function AdminDashboard({
                 </button>
               </div>
             </div>
+
+            {/* Dedicated Add New Video Story Form */}
+            {showAddVideoForm && (
+              <div className="rounded-3xl border-2 border-primary/25 bg-card p-6 shadow-sm">
+                <div className="mb-5 flex items-center justify-between gap-4">
+                  <div>
+                    <h2 className="font-serif text-xl font-medium text-foreground">
+                      Add New Video Story
+                    </h2>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      Upload a video from your device, add a title and details, then click Add &amp; Save Video.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddVideoForm(false)}
+                    className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs font-medium text-muted-foreground hover:bg-secondary/60"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                    Cancel
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                  <div className="space-y-3 lg:col-span-4">
+                    <div className="flex aspect-video w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-secondary/40">
+                      {newVideo.src ? (
+                        <video
+                          key={newVideo.src}
+                          src={newVideo.src}
+                          poster={newVideo.poster || undefined}
+                          controls
+                          className="h-full w-full bg-black object-contain"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center gap-2 p-4 text-center text-muted-foreground">
+                          <Video className="h-8 w-8 opacity-50" />
+                          <p className="text-xs font-medium">No video selected yet</p>
+                          <p className="text-[11px] opacity-80">MP4, WebM or MOV (up to 100 MB)</p>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-wrap gap-2">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-primary px-3.5 py-2 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-95">
+                        {uploadingKey === 'new-video' ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="h-3.5 w-3.5" />
+                        )}
+                        {uploadingKey === 'new-video'
+                          ? `Uploading${uploadProgress !== null ? ` ${uploadProgress}%` : '...'}`
+                          : newVideo.src
+                            ? 'Change Video'
+                            : 'Upload Video from Device'}
+                        <input
+                          type="file"
+                          accept="video/mp4,video/webm,video/quicktime,video/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0]
+                            if (file) {
+                              uploadFile(file, 'videos', 'new-video', (url) => {
+                                setNewVideo((prev) => ({ ...prev, src: url }))
+                              })
+                            }
+                            e.target.value = ''
+                          }}
+                        />
+                      </label>
+
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-2 text-xs font-medium hover:bg-secondary/60">
+                        {uploadingKey === 'new-video-poster' ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="h-3.5 w-3.5" />
+                        )}
+                        {uploadingKey === 'new-video-poster'
+                          ? `Uploading${uploadProgress !== null ? ` ${uploadProgress}%` : '...'}`
+                          : newVideo.poster
+                            ? 'Change Poster'
+                            : 'Upload Poster (Optional)'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0]
+                            if (file) {
+                              uploadFile(file, 'images', 'new-video-poster', (url) => {
+                                setNewVideo((prev) => ({ ...prev, poster: url }))
+                              })
+                            }
+                            e.target.value = ''
+                          }}
+                        />
+                      </label>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleManualUrl('new-video-urls')}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                    >
+                      <Link2 className="h-3 w-3" />
+                      {expandedUrlKeys['new-video-urls'] ? 'Hide manual URLs' : 'Or enter URLs manually'}
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                        Title <span className="text-destructive">*</span>
+                      </label>
+                      <input
+                        value={newVideo.title}
+                        onChange={(e) => setNewVideo((prev) => ({ ...prev, title: e.target.value }))}
+                        placeholder="e.g. Morning School Enrollment Drive"
+                        className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                        Subtitle
+                      </label>
+                      <input
+                        value={newVideo.subtitle}
+                        onChange={(e) => setNewVideo((prev) => ({ ...prev, subtitle: e.target.value }))}
+                        placeholder="Short summary shown under the title"
+                        className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                      />
+                    </div>
+
+                    {expandedUrlKeys['new-video-urls'] && (
+                      <>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                            Video URL (Optional)
+                          </label>
+                          <input
+                            value={newVideo.src}
+                            onChange={(e) => setNewVideo((prev) => ({ ...prev, src: e.target.value }))}
+                            placeholder="https://..."
+                            className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                          />
+                        </div>
+                        <div>
+                          <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                            Poster Image URL (Optional)
+                          </label>
+                          <input
+                            value={newVideo.poster}
+                            onChange={(e) => setNewVideo((prev) => ({ ...prev, poster: e.target.value }))}
+                            placeholder="https://..."
+                            className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                        Category
+                      </label>
+                      <input
+                        value={newVideo.category}
+                        onChange={(e) => setNewVideo((prev) => ({ ...prev, category: e.target.value }))}
+                        className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                        Location
+                      </label>
+                      <input
+                        value={newVideo.location}
+                        onChange={(e) => setNewVideo((prev) => ({ ...prev, location: e.target.value }))}
+                        className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                        Description
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={newVideo.description}
+                        onChange={(e) => setNewVideo((prev) => ({ ...prev, description: e.target.value }))}
+                        placeholder="Tell visitors what happens in this field video..."
+                        className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                      />
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-end gap-2.5 sm:col-span-2">
+                      <button
+                        type="button"
+                        onClick={() => setShowAddVideoForm(false)}
+                        className="rounded-full border border-border px-4 py-2 text-xs font-semibold text-muted-foreground hover:bg-secondary/60"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCreateVideoStory}
+                        disabled={saving || uploadingKey !== null}
+                        className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-xs font-semibold text-accent-foreground shadow-sm disabled:opacity-60"
+                      >
+                        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                        Add &amp; Save Video
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             <div className="space-y-6">
               {videos.map((v, idx) => (
@@ -781,10 +1129,12 @@ export function AdminDashboard({
                           ) : (
                             <Upload className="h-3.5 w-3.5" />
                           )}
-                          Upload Video File
+                          {uploadingKey === `video-${idx}`
+                            ? `Uploading${uploadProgress !== null ? ` ${uploadProgress}%` : '...'}`
+                            : 'Replace Video'}
                           <input
                             type="file"
-                            accept="video/mp4,video/webm,video/quicktime"
+                            accept="video/mp4,video/webm,video/quicktime,video/*"
                             className="hidden"
                             onChange={(e) => {
                               const file = e.target.files?.[0]
@@ -795,6 +1145,7 @@ export function AdminDashboard({
                                   )
                                 })
                               }
+                              e.target.value = ''
                             }}
                           />
                         </label>
@@ -805,7 +1156,9 @@ export function AdminDashboard({
                           ) : (
                             <Upload className="h-3.5 w-3.5" />
                           )}
-                          Upload Poster
+                          {uploadingKey === `poster-${idx}`
+                            ? `Uploading${uploadProgress !== null ? ` ${uploadProgress}%` : '...'}`
+                            : 'Replace Poster'}
                           <input
                             type="file"
                             accept="image/*"
@@ -821,10 +1174,20 @@ export function AdminDashboard({
                                   )
                                 })
                               }
+                              e.target.value = ''
                             }}
                           />
                         </label>
                       </div>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleManualUrl(`video-urls-${idx}`)}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                      >
+                        <Link2 className="h-3 w-3" />
+                        {expandedUrlKeys[`video-urls-${idx}`] ? 'Hide manual URLs' : 'Edit URLs manually'}
+                      </button>
                     </div>
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
@@ -862,39 +1225,43 @@ export function AdminDashboard({
                         />
                       </div>
 
-                      <div>
-                        <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                          Video URL / Path
-                        </label>
-                        <input
-                          value={v.src}
-                          onChange={(e) =>
-                            setVideos((prev) =>
-                              prev.map((item, i) =>
-                                i === idx ? { ...item, src: e.target.value } : item,
-                              ),
-                            )
-                          }
-                          className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
-                        />
-                      </div>
+                      {expandedUrlKeys[`video-urls-${idx}`] && (
+                        <>
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                              Video URL / Path
+                            </label>
+                            <input
+                              value={v.src}
+                              onChange={(e) =>
+                                setVideos((prev) =>
+                                  prev.map((item, i) =>
+                                    i === idx ? { ...item, src: e.target.value } : item,
+                                  ),
+                                )
+                              }
+                              className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                            />
+                          </div>
 
-                      <div>
-                        <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                          Poster Image URL / Path
-                        </label>
-                        <input
-                          value={v.poster}
-                          onChange={(e) =>
-                            setVideos((prev) =>
-                              prev.map((item, i) =>
-                                i === idx ? { ...item, poster: e.target.value } : item,
-                              ),
-                            )
-                          }
-                          className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
-                        />
-                      </div>
+                          <div>
+                            <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                              Poster Image URL / Path
+                            </label>
+                            <input
+                              value={v.poster}
+                              onChange={(e) =>
+                                setVideos((prev) =>
+                                  prev.map((item, i) =>
+                                    i === idx ? { ...item, poster: e.target.value } : item,
+                                  ),
+                                )
+                              }
+                              className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                            />
+                          </div>
+                        </>
+                      )}
 
                       <div>
                         <label className="mb-1 block text-xs font-medium text-muted-foreground">
@@ -981,91 +1348,133 @@ export function AdminDashboard({
             {/* Add New Photo Card */}
             <div className="rounded-3xl border border-border bg-card p-6 shadow-xs">
               <h2 className="font-serif text-lg font-medium text-foreground">Add New Photo</h2>
-              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Title
-                  </label>
-                  <input
-                    value={newPhoto.title}
-                    onChange={(e) => setNewPhoto({ ...newPhoto, title: e.target.value })}
-                    placeholder="e.g. School Kit Distribution"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Category
-                  </label>
-                  <select
-                    value={newPhoto.category}
-                    onChange={(e) => setNewPhoto({ ...newPhoto, category: e.target.value })}
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
-                  >
-                    {galleryFilters
-                      .filter((f) => f !== 'All')
-                      .map((cat) => (
-                        <option key={cat} value={cat}>
-                          {cat}
-                        </option>
-                      ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Image URL (or upload)
-                  </label>
-                  <input
-                    value={newPhoto.src}
-                    onChange={(e) => setNewPhoto({ ...newPhoto, src: e.target.value })}
-                    placeholder="/images/..."
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Alt Description
-                  </label>
-                  <input
-                    value={newPhoto.alt}
-                    onChange={(e) => setNewPhoto({ ...newPhoto, alt: e.target.value })}
-                    placeholder="Short description for accessibility"
-                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
-                  />
-                </div>
-              </div>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                Upload a photo directly from your device, set its title and category, then click Add to Gallery.
+              </p>
 
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold hover:bg-secondary/60">
-                  {uploadingKey === 'new-gallery' ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                  ) : (
-                    <Upload className="h-3.5 w-3.5" />
+              <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12">
+                <div className="space-y-3 lg:col-span-4">
+                  <div className="flex aspect-4/3 w-full items-center justify-center overflow-hidden rounded-2xl border border-dashed border-border bg-secondary/40">
+                    {newPhoto.src ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={newPhoto.src}
+                        alt={newPhoto.alt || newPhoto.title || 'New gallery photo preview'}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center gap-2 p-4 text-center text-muted-foreground">
+                        <ImageIcon className="h-8 w-8 opacity-50" />
+                        <p className="text-xs font-medium">No photo selected yet</p>
+                        <p className="text-[11px] opacity-80">JPG, PNG or WebP (up to 10 MB)</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-xs hover:opacity-95">
+                      {uploadingKey === 'new-gallery' ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="h-3.5 w-3.5" />
+                      )}
+                      {uploadingKey === 'new-gallery'
+                        ? `Uploading${uploadProgress !== null ? ` ${uploadProgress}%` : '...'}`
+                        : newPhoto.src
+                          ? 'Change Photo'
+                          : 'Upload Photo from Device'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0]
+                          if (file) {
+                            uploadFile(file, 'images', 'new-gallery', (url) => {
+                              setNewPhoto((prev) => ({ ...prev, src: url }))
+                            })
+                          }
+                          e.target.value = ''
+                        }}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => toggleManualUrl('new-gallery-url')}
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                    >
+                      <Link2 className="h-3 w-3" />
+                      {expandedUrlKeys['new-gallery-url'] ? 'Hide URL' : 'Or paste URL'}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-8">
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                      Title <span className="text-destructive">*</span>
+                    </label>
+                    <input
+                      value={newPhoto.title}
+                      onChange={(e) => setNewPhoto({ ...newPhoto, title: e.target.value })}
+                      placeholder="e.g. School Kit Distribution"
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                      Category
+                    </label>
+                    <select
+                      value={newPhoto.category}
+                      onChange={(e) => setNewPhoto({ ...newPhoto, category: e.target.value })}
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                    >
+                      {galleryFilters
+                        .filter((f) => f !== 'All')
+                        .map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                      Alt Description
+                    </label>
+                    <input
+                      value={newPhoto.alt}
+                      onChange={(e) => setNewPhoto({ ...newPhoto, alt: e.target.value })}
+                      placeholder="Short description for accessibility"
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                    />
+                  </div>
+                  {expandedUrlKeys['new-gallery-url'] && (
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                        Image URL (Optional)
+                      </label>
+                      <input
+                        value={newPhoto.src}
+                        onChange={(e) => setNewPhoto({ ...newPhoto, src: e.target.value })}
+                        placeholder="https://..."
+                        className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
+                      />
+                    </div>
                   )}
-                  Upload Image File
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0]
-                      if (file) {
-                        uploadFile(file, 'images', 'new-gallery', (url) => {
-                          setNewPhoto((prev) => ({ ...prev, src: url }))
-                        })
-                      }
-                    }}
-                  />
-                </label>
-
-                <button
-                  type="button"
-                  onClick={addGalleryPhoto}
-                  className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-xs font-semibold text-accent-foreground shadow-sm"
-                >
-                  <Plus className="h-4 w-4" />
-                  Add to Gallery
-                </button>
+                  <div className="flex items-end justify-end sm:col-span-2">
+                    <button
+                      type="button"
+                      onClick={addGalleryPhoto}
+                      disabled={saving || uploadingKey !== null}
+                      className="inline-flex items-center gap-2 rounded-full bg-accent px-5 py-2 text-xs font-semibold text-accent-foreground shadow-sm disabled:opacity-60"
+                    >
+                      <Plus className="h-4 w-4" />
+                      Add to Gallery
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -1115,43 +1524,57 @@ export function AdminDashboard({
                           </option>
                         ))}
                     </select>
-                    <input
-                      value={img.src}
-                      onChange={(e) =>
-                        setGallery((prev) =>
-                          prev.map((item, i) =>
-                            i === idx ? { ...item, src: e.target.value } : item,
-                          ),
-                        )
-                      }
-                      className="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground"
-                    />
-                    <div className="mt-auto flex items-center justify-between pt-2">
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:bg-secondary/60">
-                        {uploadingKey === `gal-${idx}` ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                        ) : (
-                          <Upload className="h-3.5 w-3.5" />
-                        )}
-                        Replace
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="hidden"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0]
-                            if (file) {
-                              uploadFile(file, 'images', `gal-${idx}`, (url) => {
-                                setGallery((prev) =>
-                                  prev.map((item, i) =>
-                                    i === idx ? { ...item, src: url } : item,
-                                  ),
-                                )
-                              })
-                            }
-                          }}
-                        />
-                      </label>
+                    {expandedUrlKeys[`gal-url-${idx}`] && (
+                      <input
+                        value={img.src}
+                        onChange={(e) =>
+                          setGallery((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, src: e.target.value } : item,
+                            ),
+                          )
+                        }
+                        className="w-full rounded-xl border border-border bg-background px-3 py-1.5 text-xs text-muted-foreground"
+                      />
+                    )}
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
+                      <div className="flex items-center gap-2">
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs font-medium hover:bg-secondary/60">
+                          {uploadingKey === `gal-${idx}` ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Upload className="h-3.5 w-3.5" />
+                          )}
+                          {uploadingKey === `gal-${idx}`
+                            ? `${uploadProgress ?? 0}%`
+                            : 'Replace'}
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0]
+                              if (file) {
+                                uploadFile(file, 'images', `gal-${idx}`, (url) => {
+                                  setGallery((prev) =>
+                                    prev.map((item, i) =>
+                                      i === idx ? { ...item, src: url } : item,
+                                    ),
+                                  )
+                                })
+                              }
+                              e.target.value = ''
+                            }}
+                          />
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() => toggleManualUrl(`gal-url-${idx}`)}
+                          className="text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                        >
+                          {expandedUrlKeys[`gal-url-${idx}`] ? 'Hide URL' : 'URL'}
+                        </button>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setGallery((prev) => prev.filter((_, i) => i !== idx))}
@@ -1221,35 +1644,50 @@ export function AdminDashboard({
                   </div>
 
                   <div className="mt-4 space-y-3">
-                    <input
-                      value={siteImages[item.key]}
-                      onChange={(e) =>
-                        setSiteImages((prev) => ({ ...prev, [item.key]: e.target.value }))
-                      }
-                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
-                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold hover:bg-secondary/60">
+                        {uploadingKey === item.key ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Upload className="h-3.5 w-3.5" />
+                        )}
+                        {uploadingKey === item.key
+                          ? `Uploading${uploadProgress !== null ? ` ${uploadProgress}%` : '...'}`
+                          : 'Upload Replacement Image'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0]
+                            if (file) {
+                              uploadFile(file, 'images', item.key, (url) => {
+                                setSiteImages((prev) => ({ ...prev, [item.key]: url }))
+                              })
+                            }
+                            e.target.value = ''
+                          }}
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => toggleManualUrl(`site-${item.key}`)}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                      >
+                        <Link2 className="h-3 w-3" />
+                        {expandedUrlKeys[`site-${item.key}`] ? 'Hide manual URL' : 'Edit URL manually'}
+                      </button>
+                    </div>
 
-                    <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold hover:bg-secondary/60">
-                      {uploadingKey === item.key ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                      ) : (
-                        <Upload className="h-3.5 w-3.5" />
-                      )}
-                      Upload Replacement Image
+                    {expandedUrlKeys[`site-${item.key}`] && (
                       <input
-                        type="file"
-                        accept="image/*"
-                        className="hidden"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0]
-                          if (file) {
-                            uploadFile(file, 'images', item.key, (url) => {
-                              setSiteImages((prev) => ({ ...prev, [item.key]: url }))
-                            })
-                          }
-                        }}
+                        value={siteImages[item.key]}
+                        onChange={(e) =>
+                          setSiteImages((prev) => ({ ...prev, [item.key]: e.target.value }))
+                        }
+                        className="w-full rounded-xl border border-border bg-background px-3.5 py-2 text-sm"
                       />
-                    </label>
+                    )}
                   </div>
                 </div>
               ))}

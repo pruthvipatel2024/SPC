@@ -15,7 +15,7 @@ import {
   verifyDatabaseAdminLogin,
   type AdminSession,
 } from './lib/auth.js'
-import { uploadMediaBuffer } from './lib/media-upload.js'
+import { createCloudinaryUploadSignature, uploadMediaBuffer } from './lib/media-upload.js'
 import {
   countAdminUsers,
   createAdminUser,
@@ -367,6 +367,11 @@ app.put('/api/admin/site-images', requireAdmin, async (req, res) => {
   } catch {
     res.status(500).json({ error: 'Failed to save site images.' })
   }
+})
+
+app.post('/api/admin/upload-signature', requireAdmin, (req: Request, res: Response) => {
+  const folder = req.body?.folder === 'videos' ? 'videos' : 'images'
+  res.json(createCloudinaryUploadSignature(folder))
 })
 
 app.post('/api/admin/upload', requireAdmin, upload.single('file'), async (req: Request, res: Response) => {

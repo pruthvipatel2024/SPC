@@ -37,6 +37,28 @@ export function toOptimizedCloudinaryUrl(secureUrl: string): string {
   return secureUrl
 }
 
+export function createCloudinaryUploadSignature(folder: 'images' | 'videos') {
+  const cfg = getCloudinaryConfig()
+  if (!cfg) {
+    return { mode: 'proxy' as const }
+  }
+  const timestamp = Math.floor(Date.now() / 1000).toString()
+  const targetFolder = `SPC/${folder}`
+  const paramsToSign = `folder=${targetFolder}&timestamp=${timestamp}${cfg.apiSecret}`
+  const signature = crypto.createHash('sha1').update(paramsToSign).digest('hex')
+  const resourceType = folder === 'videos' ? ('video' as const) : ('image' as const)
+
+  return {
+    mode: 'cloudinary' as const,
+    cloudName: cfg.cloudName,
+    apiKey: cfg.apiKey,
+    timestamp,
+    signature,
+    folder: targetFolder,
+    resourceType,
+  }
+}
+
 async function uploadToCloudinary(
   buffer: Buffer,
   mimeType: string,
