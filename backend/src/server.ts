@@ -134,12 +134,20 @@ app.get('/api/content', async (_req, res) => {
 // Public Analytics & Volunteers
 app.post('/api/analytics/track', async (req, res) => {
   try {
-    // Exclude authenticated admin sessions from website traffic analytics
+    // If an authenticated admin navigates back to the public website, end the admin session on the backend
+    // and exclude the visit from website traffic analytics.
     const token = req.cookies?.[COOKIE_NAME] as string | undefined
     if (token) {
       const adminSession = await verifyActiveAdminSession(token)
       if (adminSession) {
-        res.json({ ok: true, skipped: true })
+        await revokeAdminSession(token)
+        res.clearCookie(COOKIE_NAME, {
+          httpOnly: true,
+          sameSite: 'lax',
+          secure: process.env.NODE_ENV === 'production',
+          path: '/',
+        })
+        res.json({ ok: true, skipped: true, sessionEnded: true })
         return
       }
     }
