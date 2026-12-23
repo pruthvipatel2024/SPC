@@ -97,7 +97,25 @@ export function AdminDashboard({
     }
   }, [])
 
-  // Re-verify session if restored via bfcache (Back/Forward) or window focus
+  const triggerSilentLogout = useCallback(() => {
+    try {
+      sessionStorage.clear()
+    } catch {
+      // Ignore storage errors
+    }
+    if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+      navigator.sendBeacon('/api/auth/logout')
+    } else {
+      fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        keepalive: true,
+      }).catch(() => {})
+    }
+  }, [])
+
+  // Auto-logout when pressing Back/leaving /admin, and block bfcache Forward restore
   useEffect(() => {
     const onPageShow = (e: PageTransitionEvent) => {
       if (e.persisted) {
@@ -105,16 +123,35 @@ export function AdminDashboard({
         void verifySessionOrRedirect()
       }
     }
-    const onPopState = () => {
-      void verifySessionOrRedirect()
+    const onPageHide = (e: PageTransitionEvent) => {
+      // When browser freezes /admin into bfcache (e.g., Back button), revoke session immediately
+      if (e.persisted) {
+        setAuthVerified(false)
+        triggerSilentLogout()
+      }
     }
+    const onPopState = () => {
+      if (!window.location.pathname.startsWith('/admin')) {
+        setAuthVerified(false)
+        triggerSilentLogout()
+      } else {
+        void verifySessionOrRedirect()
+      }
+    }
+
     window.addEventListener('pageshow', onPageShow)
+    window.addEventListener('pagehide', onPageHide)
     window.addEventListener('popstate', onPopState)
     return () => {
       window.removeEventListener('pageshow', onPageShow)
+      window.removeEventListener('pagehide', onPageHide)
       window.removeEventListener('popstate', onPopState)
+      // If React unmounts AdminDashboard during client navigation away from /admin, revoke session
+      if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin')) {
+        triggerSilentLogout()
+      }
     }
-  }, [verifySessionOrRedirect])
+  }, [triggerSilentLogout, verifySessionOrRedirect])
 
   const [newPhoto, setNewPhoto] = useState<GalleryImage>({
     src: '',
