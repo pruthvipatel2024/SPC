@@ -5,6 +5,7 @@ import { SiteNav } from '@/components/site-nav'
 import { SiteFooter } from '@/components/site-footer'
 import { MobileDonateBar } from '@/components/mobile-donate-bar'
 import { PageViewTracker } from '@/components/page-view-tracker'
+import { CookieNotice } from '@/components/cookie-notice'
 import './globals.css'
 
 const inter = Inter({
@@ -120,6 +121,7 @@ export default function RootLayout({
         {children}
         <SiteFooter />
         <MobileDonateBar />
+        <CookieNotice />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

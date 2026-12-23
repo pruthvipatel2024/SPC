@@ -14,6 +14,7 @@ export function PageViewTracker() {
 
     fetch('/api/analytics/track', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         path: pathname,

@@ -1,7 +1,6 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { useEffect, useState, useCallback } from 'react'
 import Link from 'next/link'
 import {
   BarChart3,
@@ -65,7 +64,6 @@ export function AdminDashboard({
   storageStatus,
   adminEmail,
 }: AdminDashboardProps) {
-  const router = useRouter()
   const [activeTab, setActiveTab] = useState<TabId>('traffic')
   const [stats, setStats] = useState<TrafficStats>(initialStats)
   const [videos, setVideos] = useState<VideoStory[]>(initialVideos)
@@ -78,8 +76,45 @@ export function AdminDashboard({
 
   const [refreshing, setRefreshing] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [authVerified, setAuthVerified] = useState(true)
   const [uploadingKey, setUploadingKey] = useState<string | null>(null)
   const [toast, setToast] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
+
+  const verifySessionOrRedirect = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth/me', {
+        method: 'GET',
+        cache: 'no-store',
+        credentials: 'same-origin',
+      })
+      if (!res.ok) {
+        setAuthVerified(false)
+        window.location.replace('/admin/login')
+      }
+    } catch {
+      setAuthVerified(false)
+      window.location.replace('/admin/login')
+    }
+  }, [])
+
+  // Re-verify session if restored via bfcache (Back/Forward) or window focus
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => {
+      if (e.persisted) {
+        setAuthVerified(false)
+        void verifySessionOrRedirect()
+      }
+    }
+    const onPopState = () => {
+      void verifySessionOrRedirect()
+    }
+    window.addEventListener('pageshow', onPageShow)
+    window.addEventListener('popstate', onPopState)
+    return () => {
+      window.removeEventListener('pageshow', onPageShow)
+      window.removeEventListener('popstate', onPopState)
+    }
+  }, [verifySessionOrRedirect])
 
   const [newPhoto, setNewPhoto] = useState<GalleryImage>({
     src: '',
@@ -94,9 +129,21 @@ export function AdminDashboard({
   }
 
   const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' })
-    router.push('/admin/login')
-    router.refresh()
+    setAuthVerified(false)
+    try {
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
+    } finally {
+      try {
+        sessionStorage.clear()
+      } catch {
+        // Ignore storage errors
+      }
+      window.location.replace('/admin/login')
+    }
   }
 
   const handleRefreshStats = async () => {
@@ -104,7 +151,8 @@ export function AdminDashboard({
     try {
       const res = await fetch('/api/admin/overview')
       if (res.status === 401) {
-        router.push('/admin/login')
+        setAuthVerified(false)
+        window.location.replace('/admin/login')
         return
       }
       const data = await res.json()
@@ -315,6 +363,14 @@ export function AdminDashboard({
     { id: 'admins', label: `Admins (${adminUsers.length})`, icon: ShieldCheck },
   ]
 
+  if (!authVerified) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+        Verifying session...
+      </div>
+    )
+  }
+
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* Top Bar */}
@@ -380,7 +436,15 @@ export function AdminDashboard({
           {tabs.map((tab) => {
             const Icon = tab.icon
             const active = activeTab === tab.id
-            return (
+            if (!authVerified) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+        Verifying session...
+      </div>
+    )
+  }
+
+  return (
               <button
                 key={tab.id}
                 type="button"
@@ -445,7 +509,15 @@ export function AdminDashboard({
                 { label: 'Unique Visitors (30d)', value: stats.uniqueVisitors30d, icon: Users },
               ].map((kpi) => {
                 const Icon = kpi.icon
-                return (
+                if (!authVerified) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+        Verifying session...
+      </div>
+    )
+  }
+
+  return (
                   <div
                     key={kpi.label}
                     className="rounded-2xl border border-border bg-card p-5 shadow-xs"
@@ -478,7 +550,15 @@ export function AdminDashboard({
               <div className="mt-6 flex h-48 items-end gap-2">
                 {stats.dailySeries.map((day) => {
                   const pct = Math.max(4, Math.round((day.views / maxDailyViews) * 100))
-                  return (
+                  if (!authVerified) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">
+        Verifying session...
+      </div>
+    )
+  }
+
+  return (
                     <div
                       key={day.date}
                       className="group flex flex-1 flex-col items-center gap-2"
@@ -1283,17 +1363,23 @@ export function AdminDashboard({
             </div>
 
             <form
+              autoComplete="off"
               onSubmit={handleCreateAdminUser}
               className="rounded-3xl border border-border bg-card p-6 shadow-xs"
             >
               <h2 className="font-serif text-lg font-medium text-foreground">Add New Admin User</h2>
               <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="new-admin-name" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Name
                   </label>
                   <input
+                    id="new-admin-name"
+                    name="new_admin_display_name"
                     required
+                    readOnly
+                    autoComplete="off"
+                    onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
                     value={newAdmin.name}
                     onChange={(e) => setNewAdmin({ ...newAdmin, name: e.target.value })}
                     placeholder="Trustee / Coordinator Name"
@@ -1301,12 +1387,17 @@ export function AdminDashboard({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="new-admin-email" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Email
                   </label>
                   <input
+                    id="new-admin-email"
+                    name="new_admin_email_input"
                     type="email"
                     required
+                    readOnly
+                    autoComplete="off"
+                    onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
                     value={newAdmin.email}
                     onChange={(e) => setNewAdmin({ ...newAdmin, email: e.target.value })}
                     placeholder="admin@example.org"
@@ -1314,13 +1405,18 @@ export function AdminDashboard({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  <label htmlFor="new-admin-pass" className="mb-1 block text-xs font-medium text-muted-foreground">
                     Password (min 8 chars)
                   </label>
                   <input
+                    id="new-admin-pass"
+                    name="new_admin_password_input"
                     type="password"
                     required
                     minLength={8}
+                    readOnly
+                    autoComplete="new-password"
+                    onFocus={(e) => e.currentTarget.removeAttribute('readonly')}
                     value={newAdmin.password}
                     onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })}
                     placeholder="Strong password"
@@ -1340,41 +1436,50 @@ export function AdminDashboard({
             <div className="rounded-3xl border border-border bg-card p-6 shadow-xs">
               <h2 className="font-serif text-lg font-medium text-foreground">Registered Admins</h2>
               <div className="mt-4 space-y-3">
-                {adminUsers.map((u) => (
-                  <div
-                    key={u.id}
-                    className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-background px-4 py-3"
-                  >
-                    <div>
-                      <p className="text-sm font-semibold text-foreground">
-                        {u.name}{' '}
-                        {u.email.toLowerCase() === adminEmail.toLowerCase() && (
-                          <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
-                            Current Session
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-xs text-muted-foreground">{u.email}</p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
-                        Last login:{' '}
-                        {u.lastLoginAt
-                          ? new Date(u.lastLoginAt).toLocaleString('en-IN')
-                          : 'Never'}
-                      </p>
-                    </div>
+                {adminUsers.map((u) => {
+                  const isCurrent = u.email.toLowerCase() === adminEmail.toLowerCase()
+                  const canRemove = !u.isPrimary && !isCurrent && adminUsers.length > 1
+                  return (
+                    <div
+                      key={u.id}
+                      className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-background px-4 py-3"
+                    >
+                      <div>
+                        <p className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+                          <span>{u.name}</span>
+                          {u.isPrimary && (
+                            <span className="rounded-full bg-accent/15 px-2 py-0.5 text-[11px] font-semibold text-accent">
+                              Primary Admin
+                            </span>
+                          )}
+                          {isCurrent && (
+                            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold text-primary">
+                              Current Session
+                            </span>
+                          )}
+                        </p>
+                        <p className="text-xs text-muted-foreground">{u.email}</p>
+                        <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          Last login:{' '}
+                          {u.lastLoginAt
+                            ? new Date(u.lastLoginAt).toLocaleString('en-IN')
+                            : 'Never'}
+                        </p>
+                      </div>
 
-                    {u.email.toLowerCase() !== adminEmail.toLowerCase() && adminUsers.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteAdminUser(u.id, u.email)}
-                        className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/10"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                ))}
+                      {canRemove && (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteAdminUser(u.id, u.email)}
+                          className="inline-flex items-center gap-1 rounded-xl border border-border px-3 py-1.5 text-xs font-medium text-destructive hover:bg-destructive/10"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  )
+                })}
               </div>
             </div>
           </div>

@@ -34,6 +34,7 @@ export type PublicAdminUser = {
   id: string
   email: string
   name: string
+  isPrimary?: boolean
   createdAt: string
   lastLoginAt?: string | null
 }

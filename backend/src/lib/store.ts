@@ -60,11 +60,14 @@ export type AdminUserRecord = {
   email: string
   name: string
   passwordHash: string
+  sessionVersion: number
   createdAt: string
   lastLoginAt?: string | null
 }
 
-export type PublicAdminUser = Omit<AdminUserRecord, 'passwordHash'>
+export type PublicAdminUser = Omit<AdminUserRecord, 'passwordHash' | 'sessionVersion'> & {
+  isPrimary?: boolean
+}
 
 type LocalStoreSchema = {
   videos?: VideoStory[]
@@ -150,9 +153,14 @@ async function ensurePostgresSchema() {
       email TEXT UNIQUE NOT NULL,
       name TEXT NOT NULL DEFAULT 'Admin',
       password_hash TEXT NOT NULL,
+      session_version INTEGER NOT NULL DEFAULT 1,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
       last_login_at TIMESTAMPTZ
     )
+  `
+  await sql`
+    ALTER TABLE spc_admin_users
+    ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 1
   `
   schemaInitialized = true
 }
@@ -595,7 +603,7 @@ export async function findAdminUserByEmail(email: string): Promise<AdminUserReco
     try {
       await ensurePostgresSchema()
       const rows = await sql`
-        SELECT id, email, name, password_hash, created_at, last_login_at
+        SELECT id, email, name, password_hash, COALESCE(session_version, 1) AS session_version, created_at, last_login_at
         FROM spc_admin_users
         WHERE LOWER(email) = ${cleanEmail}
         LIMIT 1
@@ -607,6 +615,7 @@ export async function findAdminUserByEmail(email: string): Promise<AdminUserReco
         email: String(r.email),
         name: String(r.name || 'Admin'),
         passwordHash: String(r.password_hash),
+        sessionVersion: Number(r.session_version || 1),
         createdAt: new Date(String(r.created_at)).toISOString(),
         lastLoginAt: r.last_login_at ? new Date(String(r.last_login_at)).toISOString() : null,
       }
@@ -626,12 +635,13 @@ export async function getPublicAdminUsers(): Promise<PublicAdminUser[]> {
       const rows = await sql`
         SELECT id, email, name, created_at, last_login_at
         FROM spc_admin_users
-        ORDER BY created_at ASC
+        ORDER BY created_at ASC, id ASC
       `
-      return rows.map((r) => ({
+      return rows.map((r, idx) => ({
         id: String(r.id),
         email: String(r.email),
         name: String(r.name || 'Admin'),
+        isPrimary: idx === 0 || String(r.name || '').trim().toLowerCase() === 'primary admin',
         createdAt: new Date(String(r.created_at)).toISOString(),
         lastLoginAt: r.last_login_at ? new Date(String(r.last_login_at)).toISOString() : null,
       }))
@@ -640,7 +650,10 @@ export async function getPublicAdminUsers(): Promise<PublicAdminUser[]> {
     }
   }
   const local = await readLocalStore()
-  return (local.adminUsers || []).map(({ passwordHash: _ph, ...rest }) => rest)
+  return (local.adminUsers || []).map(({ passwordHash: _ph, sessionVersion: _sv, ...rest }, idx) => ({
+    ...rest,
+    isPrimary: idx === 0 || rest.name.trim().toLowerCase() === 'primary admin',
+  }))
 }
 
 export async function createAdminUser(input: {
@@ -677,13 +690,35 @@ export async function createAdminUser(input: {
     email: cleanEmail,
     name: cleanName,
     passwordHash: input.passwordHash,
+    sessionVersion: 1,
     createdAt: new Date().toISOString(),
     lastLoginAt: null,
   }
   local.adminUsers = [...users, record]
   await writeLocalStore(local)
-  const { passwordHash: _ph, ...pub } = record
-  return pub
+  const { passwordHash: _ph, sessionVersion: _sv, ...pub } = record
+  return { ...pub, isPrimary: users.length === 0 }
+}
+
+export async function incrementAdminSessionVersion(email: string): Promise<void> {
+  const cleanEmail = email.trim().toLowerCase()
+  const sql = getSql()
+  if (sql) {
+    await ensurePostgresSchema()
+    await sql`
+      UPDATE spc_admin_users
+      SET session_version = COALESCE(session_version, 1) + 1
+      WHERE LOWER(email) = ${cleanEmail}
+    `
+    return
+  }
+  const local = await readLocalStore()
+  local.adminUsers = (local.adminUsers || []).map((u) =>
+    u.email.toLowerCase() === cleanEmail
+      ? { ...u, sessionVersion: (u.sessionVersion || 1) + 1 }
+      : u,
+  )
+  await writeLocalStore(local)
 }
 
 export async function touchAdminLastLogin(email: string): Promise<void> {

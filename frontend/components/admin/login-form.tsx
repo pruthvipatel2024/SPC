@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Lock, ArrowLeft, AlertCircle, Loader2 } from 'lucide-react'
 import { Wordmark } from '@/components/logo'
@@ -18,7 +17,6 @@ export function AdminLoginForm({
   usingDevFallback,
   defaultEmail,
 }: LoginFormProps) {
-  const router = useRouter()
   const [email, setEmail] = useState(defaultEmail)
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -55,8 +53,7 @@ export function AdminLoginForm({
         setLoading(false)
         return
       }
-      router.push('/admin')
-      router.refresh()
+      window.location.replace('/admin')
     } catch {
       setError('Network error. Please try again.')
       setLoading(false)

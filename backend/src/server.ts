@@ -10,9 +10,9 @@ import {
   getAuthStatus,
   hashPassword,
   requireAdmin,
-  verifyAccessKey,
+  revokeAdminSession,
+  verifyActiveAdminSession,
   verifyDatabaseAdminLogin,
-  verifySessionToken,
   type AdminSession,
 } from './lib/auth.js'
 import { uploadMediaBuffer } from './lib/media-upload.js'
@@ -69,6 +69,40 @@ const WINDOW_MS = 15 * 60 * 1000
 const failedAttempts = new Map<string, { count: number; resetAt: number }>()
 const VALID_STATUSES = new Set<VolunteerStatus>(['New', 'Contacted', 'Active', 'Archived'])
 
+function getRateLimitBlock(keys: string[], now: number): number | null {
+  let maxResetAt: number | null = null
+  for (const key of keys) {
+    const entry = failedAttempts.get(key)
+    if (!entry) continue
+    if (entry.resetAt <= now) {
+      failedAttempts.delete(key)
+      continue
+    }
+    if (entry.count >= MAX_ATTEMPTS) {
+      if (maxResetAt === null || entry.resetAt > maxResetAt) {
+        maxResetAt = entry.resetAt
+      }
+    }
+  }
+  return maxResetAt
+}
+
+function recordFailedAttempt(keys: string[], now: number) {
+  // Prune stale entries occasionally to keep memory bounded
+  if (failedAttempts.size > 1000) {
+    for (const [k, v] of failedAttempts.entries()) {
+      if (v.resetAt <= now) failedAttempts.delete(k)
+    }
+  }
+  for (const key of keys) {
+    const existing = failedAttempts.get(key)
+    const entry =
+      existing && existing.resetAt > now ? existing : { count: 0, resetAt: now + WINDOW_MS }
+    entry.count += 1
+    failedAttempts.set(key, entry)
+  }
+}
+
 function getClientIp(req: Request): string {
   const forwarded = (req.headers['x-forwarded-for'] as string) || ''
   return forwarded.split(',')[0]?.trim() || req.ip || 'unknown'
@@ -100,6 +134,16 @@ app.get('/api/content', async (_req, res) => {
 // Public Analytics & Volunteers
 app.post('/api/analytics/track', async (req, res) => {
   try {
+    // Exclude authenticated admin sessions from website traffic analytics
+    const token = req.cookies?.[COOKIE_NAME] as string | undefined
+    if (token) {
+      const adminSession = await verifyActiveAdminSession(token)
+      if (adminSession) {
+        res.json({ ok: true, skipped: true })
+        return
+      }
+    }
+
     const body = req.body as { path?: string; referrer?: string }
     await recordPageView({
       path: body.path || '/',
@@ -143,17 +187,38 @@ app.post('/api/volunteers', async (req, res) => {
   }
 })
 
+function setNoCacheHeaders(res: Response) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate')
+  res.setHeader('Pragma', 'no-cache')
+  res.setHeader('Expires', '0')
+}
+
 // Auth Routes
+app.use('/api/auth', (_req, res, next) => {
+  setNoCacheHeaders(res)
+  next()
+})
+
 app.get('/api/auth/status', async (req, res) => {
   const token = req.cookies?.[COOKIE_NAME] as string | undefined
-  const session = verifySessionToken(token)
+  const session = await verifyActiveAdminSession(token)
   const authStatus = await getAuthStatus()
   res.json({
     authenticated: Boolean(session),
-    session,
+    session: session ? { email: session.email, exp: session.exp } : null,
     accessAllowed: true,
     ...authStatus,
   })
+})
+
+app.get('/api/auth/me', async (req, res) => {
+  const token = req.cookies?.[COOKIE_NAME] as string | undefined
+  const session = await verifyActiveAdminSession(token)
+  if (!session) {
+    res.status(401).json({ authenticated: false })
+    return
+  }
+  res.json({ authenticated: true, email: session.email })
 })
 
 app.post('/api/auth/login', async (req, res) => {
@@ -166,32 +231,37 @@ app.post('/api/auth/login', async (req, res) => {
       return
     }
 
+    const body = req.body as { email?: string; password?: string }
+    const email = body.email?.trim() || ''
+    const password = body.password || ''
+    const normalizedEmail = email.toLowerCase()
     const ip = getClientIp(req)
     const now = Date.now()
-    const entry = failedAttempts.get(ip)
-    if (entry && entry.resetAt > now && entry.count >= MAX_ATTEMPTS) {
-      const waitMinutes = Math.ceil((entry.resetAt - now) / 60000)
+    const limitKeys = [`ip:${ip}`, ...(normalizedEmail ? [`email:${normalizedEmail}`] : [])]
+
+    const blockedUntil = getRateLimitBlock(limitKeys, now)
+    if (blockedUntil !== null) {
+      const retryAfterSeconds = Math.max(1, Math.ceil((blockedUntil - now) / 1000))
+      const waitMinutes = Math.ceil(retryAfterSeconds / 60)
+      res.setHeader('Retry-After', String(retryAfterSeconds))
       res.status(429).json({
-        error: `Too many failed attempts. Please try again in ${waitMinutes} minute(s).`,
+        error: `Too many failed login attempts. Please try again in ${waitMinutes} minute(s).`,
       })
       return
     }
 
-    const body = req.body as { email?: string; password?: string }
-    const email = body.email?.trim() || ''
-    const password = body.password || ''
     const result = await verifyDatabaseAdminLogin(email, password)
 
     if (!result.ok || !result.email) {
-      const current = entry && entry.resetAt > now ? entry : { count: 0, resetAt: now + WINDOW_MS }
-      current.count += 1
-      failedAttempts.set(ip, current)
+      recordFailedAttempt(limitKeys, now)
       res.status(401).json({ error: 'Invalid email or password.' })
       return
     }
 
-    failedAttempts.delete(ip)
-    const token = createSessionToken(result.email)
+    for (const key of limitKeys) {
+      failedAttempts.delete(key)
+    }
+    const token = createSessionToken(result.email, result.sessionVersion || 1)
     res.cookie(COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: 'lax',
@@ -205,14 +275,25 @@ app.post('/api/auth/login', async (req, res) => {
   }
 })
 
-app.post('/api/auth/logout', (_req, res) => {
-  res.clearCookie(COOKIE_NAME, { path: '/' })
+app.post('/api/auth/logout', async (req, res) => {
+  try {
+    const token = req.cookies?.[COOKIE_NAME] as string | undefined
+    await revokeAdminSession(token)
+  } catch {
+    // Always clear cookie even if session revocation fails
+  }
+  res.clearCookie(COOKIE_NAME, {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+  })
   res.json({ ok: true })
 })
 
 // Protected Admin Routes
 app.use('/api/admin', (_req, res, next) => {
-  res.setHeader('Cache-Control', 'no-store, max-age=0')
+  setNoCacheHeaders(res)
   next()
 })
 
@@ -366,8 +447,8 @@ app.post('/api/admin/users', requireAdmin, async (req, res) => {
 app.delete('/api/admin/users', requireAdmin, async (req, res) => {
   const session = (req as Request & { adminSession?: AdminSession }).adminSession!
   try {
-    const total = await countAdminUsers()
-    if (total <= 1) {
+    const users = await getPublicAdminUsers()
+    if (users.length <= 1) {
       res.status(400).json({ error: 'Cannot delete the last remaining admin account.' })
       return
     }
@@ -376,11 +457,20 @@ app.delete('/api/admin/users', requireAdmin, async (req, res) => {
       res.status(400).json({ error: 'Missing admin user id.' })
       return
     }
-    if (body.email && body.email.toLowerCase() === session.email.toLowerCase()) {
+    const target = users.find((u) => u.id === String(body.id))
+    if (!target) {
+      res.status(404).json({ error: 'Admin user not found.' })
+      return
+    }
+    if (target.isPrimary) {
+      res.status(403).json({ error: 'The Primary Admin account cannot be removed.' })
+      return
+    }
+    if (target.email.toLowerCase() === session.email.toLowerCase()) {
       res.status(400).json({ error: 'You cannot delete the currently signed-in admin account.' })
       return
     }
-    await deleteAdminUser(body.id)
+    await deleteAdminUser(target.id)
     res.json({ ok: true })
   } catch {
     res.status(500).json({ error: 'Failed to delete admin user.' })
