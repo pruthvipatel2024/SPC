@@ -59,7 +59,7 @@ export function VolunteerSection() {
             You can be part of the change.
           </h2>
           <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">
-            Change becomes possible when communities come together. Whether you can
+            Change becomes possible when people come together. Whether you can
             give an hour or an afternoon, your time helps a child move forward.
           </p>
           <ul className="mt-8 space-y-3">

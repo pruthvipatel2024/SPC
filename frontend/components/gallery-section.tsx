@@ -126,7 +126,7 @@ export function GallerySection({
                 Moments of Hope & Dignity
               </h2>
               <p className="mt-4 text-base leading-relaxed text-muted-foreground">
-                Photographic documentation of our field outreach, classroom sessions, school supply distributions, and community work in Bhavnagar.
+                Photographic documentation of our field outreach, classroom sessions, school supply distributions, and field work in Bhavnagar.
               </p>
             </div>
 

@@ -46,7 +46,7 @@ export function HomeLocationSection() {
                       {org.location}
                     </h3>
                     <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                      Comprehensive ground outreach across Bhavnagar city circles, temple perimeters, market squares, and community settlements.
+                      Comprehensive ground outreach across Bhavnagar city circles, temple perimeters, market squares, and local neighbourhoods.
                     </p>
                     <a
                       href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(org.mapQuery)}`}
@@ -204,7 +204,7 @@ export function HomeLocationSection() {
                       Bhavnagar, Gujarat, India
                     </h3>
                     <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
-                      21.7645° N, 72.1519° E &bull; Active field operations across city intersections, transit points, and community learning centers.
+                      21.7645° N, 72.1519° E &bull; Active field operations across city intersections, transit points, and bridge learning centers.
                     </p>
                     <button
                       type="button"

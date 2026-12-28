@@ -118,7 +118,7 @@ export function NewsSection() {
                   </span>
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/8 px-3 py-1 font-medium text-primary">
                     <CheckCircle2 className="h-3.5 w-3.5" />
-                    Police & Community Coordinated Model
+                    Police & Citizen Coordinated Model
                   </span>
                 </div>
               </div>
@@ -153,7 +153,7 @@ export function NewsSection() {
                     Official Appreciation
                   </h4>
                   <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
-                    Commended for artistic humanitarian contributions and community reform
+                    Commended for artistic humanitarian contributions and social reform
                     initiatives.
                   </p>
                 </div>

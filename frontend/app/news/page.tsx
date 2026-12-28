@@ -8,7 +8,7 @@ import { ArrowRight, Heart } from 'lucide-react'
 export const metadata: Metadata = {
   title: 'Media & News Coverage',
   description:
-    'Read newspaper coverage, regional media articles, and upcoming community drives of Shree Padm Charitable Trust in Bhavnagar.',
+    'Read newspaper coverage, regional media articles, and upcoming public drives of Shree Padm Charitable Trust in Bhavnagar.',
 }
 
 export default function NewsPage() {
@@ -16,7 +16,7 @@ export default function NewsPage() {
     <main>
       <PageHeader
         eyebrow="In the Press"
-        title="Public Recognition & Community Drives."
+        title="Public Recognition & Outreach Drives."
         subtitle="Discover newspaper articles, media reports, and public awareness campaigns celebrating the movement toward a Child Beggar-Free Bhavnagar."
       />
       <NewsSection />
@@ -29,7 +29,7 @@ export default function NewsPage() {
             Want to collaborate or cover our story?
           </h2>
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-            Reach out directly for media inquiries, official statements, or community partnerships.
+            Reach out directly for media inquiries, official statements, or public partnerships.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link

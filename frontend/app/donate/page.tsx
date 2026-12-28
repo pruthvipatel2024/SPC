@@ -18,7 +18,7 @@ export default function DonatePage() {
       <PageHeader
         eyebrow="Support Our Mission"
         title="Direct Support for Child Education & Dignity."
-        subtitle="100% of community contributions go directly into field kits, school admissions, notebooks, daily nutritional support, and bridge learning centers in Bhavnagar."
+        subtitle="100% of public contributions go directly into field kits, school admissions, notebooks, daily nutritional support, and bridge learning centers in Bhavnagar."
       />
       <DonationSection />
       <TransparencySection />

@@ -8,7 +8,7 @@ import { Newspaper, Heart } from 'lucide-react'
 export const metadata: Metadata = {
   title: 'Photo Gallery',
   description:
-    'Browse the authentic field gallery of Shree Padm Charitable Trust — capturing street interventions, educational sessions, community distribution, and children smiling.',
+    'Browse the authentic field gallery of Shree Padm Charitable Trust — capturing street interventions, educational sessions, field distribution, and children smiling.',
 }
 
 export const dynamic = 'force-dynamic'
@@ -31,7 +31,7 @@ export default async function GalleryPage() {
             Read about our press coverage
           </h2>
           <p className="mt-3 text-sm text-muted-foreground sm:text-base">
-            See regional newspaper features, articles, and community campaigns covering the trust.
+            See regional newspaper features, articles, and public campaigns covering the trust.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link

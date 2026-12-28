@@ -69,7 +69,7 @@ export const defaultVideoStories: VideoStory[] = [
     category: 'Gujarat Police Leadership',
     badge: 'Police Leadership',
     location: 'Gujarat Police Headquarters, Bhavnagar',
-    situation: 'Promoting community awareness and strong legal protection for vulnerable street children.',
+    situation: 'Promoting public awareness and strong legal protection for vulnerable street children.',
     intervention:
       'The Inspector General of Police (IG), Bhavnagar Range, delivers an official address supporting the trust’s mission.',
     outcome:
@@ -105,7 +105,7 @@ export const defaultGalleryImages: GalleryImage[] = [
   },
   {
     src: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425052/SPC/images/real-work-3.jpg',
-    category: 'Community & Assemblies',
+    category: 'Public & Assemblies',
     title: 'Morning Prayer & Cultural Assembly',
     alt: 'Children performing the traditional morning school prayer with educators and trust volunteers in Bhavnagar',
   },
@@ -123,7 +123,7 @@ export const defaultGalleryImages: GalleryImage[] = [
   },
   {
     src: 'https://res.cloudinary.com/tq2wjk5s/image/upload/f_auto,q_auto:good/v1797425055/SPC/images/real-work-7.jpg',
-    category: 'Community & Assemblies',
+    category: 'Public & Assemblies',
     title: 'Family & Mothers Support Drive',
     alt: 'Mothers and young children gathered together receiving clothing and family essentials in Bhavnagar',
   },

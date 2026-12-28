@@ -60,7 +60,7 @@ export type VideoStory = {
 export const impactPillars = [
   { title: 'Children First', note: 'Every decision starts with a child\u2019s safety and dignity.' },
   { title: 'Education Focused', note: 'Learning is the pathway beyond the street.' },
-  { title: 'Community Driven', note: 'Change built together with families and neighbours.' },
+  { title: 'People Driven', note: 'Change built together with families and neighbours.' },
   { title: 'Bhavnagar Based', note: 'Rooted in and accountable to our own city.' },
 ]
 
@@ -69,14 +69,14 @@ export const values = [
   { title: 'Education', note: 'Learning opens doors that begging never can.' },
   { title: 'Compassion', note: 'We lead with understanding, not judgement.' },
   { title: 'Opportunity', note: 'A fair chance changes the shape of a life.' },
-  { title: 'Community', note: 'Lasting change is a shared responsibility.' },
+  { title: 'Shared Care', note: 'Lasting change is a shared responsibility.' },
 ]
 
 export const initiativeSteps = [
   {
     no: '01',
     title: 'Identify',
-    body: 'Finding children who are vulnerable or involved in begging across the streets and communities of Bhavnagar.',
+    body: 'Finding children who are vulnerable or involved in begging across the streets and public areas of Bhavnagar.',
   },
   {
     no: '02',
@@ -108,10 +108,6 @@ export const workAreas = [
   {
     title: 'Child Welfare',
     body: 'Supporting vulnerable children and their families with care that centres safety, health and dignity.',
-  },
-  {
-    title: 'Community Outreach',
-    body: 'Reaching children and families directly within the community, where trust is built face to face.',
   },
   {
     title: 'Awareness',
@@ -146,7 +142,7 @@ export const galleryFilters = [
   'Classroom & Learning',
   'School Supplies',
   'Rehabilitation & Campus',
-  'Community & Assemblies',
+  'Public & Assemblies',
 ]
 
 export const founder = {
@@ -261,7 +257,7 @@ export const newsArticles: NewsArticle[] = [
     titleGujarati: 'ભાવનગરમાં બાળ-ભિક્ષુક મુક્ત અભિયાનની વિસ્તૃત સફળતા',
     titleEnglish: 'Comprehensive Media Feature on the Transformation of Bhavnagar’s Street Children',
     publication: 'Gujarat Regional Press',
-    date: 'Community Report',
+    date: 'Field Report',
     badge: 'Citywide Impact',
     summary:
       'Full-page documentation highlighting citizen involvement, teacher dedication, and the reduction of street begging across major crossroads in Bhavnagar.',
@@ -284,7 +280,7 @@ export const transparencyCards = [
   },
   {
     title: 'How We Work',
-    body: 'Identify, understand, support, educate and empower \u2014 a step-by-step approach rooted in the community.',
+    body: 'Identify, understand, support, educate and empower \u2014 a step-by-step approach rooted in empathy and action.',
   },
   {
     title: 'Where Your Support Goes',
@@ -312,14 +308,8 @@ export const transparencyCards = [
 export const events = [
   {
     date: 'Ongoing',
-    title: 'Community Outreach — Bhavnagar',
-    location: 'Bhavnagar, Gujarat',
-    body: 'Regular outreach connecting with children and families across the city.',
-  },
-  {
-    date: 'Ongoing',
     title: 'Learning Support Sessions',
-    location: 'Community Spaces, Bhavnagar',
+    location: 'Bhavnagar, Gujarat',
     body: 'Guided learning sessions helping children build confidence and skills.',
   },
   {
@@ -332,7 +322,7 @@ export const events = [
 
 export const volunteerInterests = [
   'Education & Tutoring',
-  'Community Outreach',
+  'Field Outreach',
   'Awareness Campaigns',
   'Events & Logistics',
   'Content & Social Media',

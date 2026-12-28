@@ -1,8 +1,8 @@
-import { BookOpen, HeartHandshake, Users, Megaphone, Compass } from 'lucide-react'
+import { BookOpen, HeartHandshake, Megaphone, Compass } from 'lucide-react'
 import { workAreas } from '@/lib/content'
 import { Reveal, Stagger, StaggerItem } from '@/components/reveal'
 
-const icons = [BookOpen, HeartHandshake, Users, Megaphone, Compass]
+const icons = [BookOpen, HeartHandshake, Megaphone, Compass]
 
 export function OurWork() {
   return (
@@ -15,7 +15,7 @@ export function OurWork() {
                 Our Work
               </p>
               <h2 className="mt-3 max-w-xl font-serif text-3xl leading-tight text-foreground text-balance sm:text-4xl">
-                Focused work, grounded in the community.
+                Focused work, grounded in care and dignity.
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
@@ -25,7 +25,7 @@ export function OurWork() {
           </div>
         </Reveal>
 
-        <Stagger className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="mt-14 grid grid-cols-1 gap-5 sm:grid-cols-2">
           {workAreas.map((area, i) => {
             const Icon = icons[i % icons.length]
             return (

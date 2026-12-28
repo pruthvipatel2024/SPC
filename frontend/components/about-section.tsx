@@ -11,7 +11,7 @@
               {aboutImage && (
                 <Image
                   src={aboutImage}
-                  alt="Volunteers of Shree Padm Charitable Trust teaching children in an outdoor community setting"
+                  alt="Volunteers of Shree Padm Charitable Trust teaching children in an outdoor learning setting"
                   fill
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   className="object-cover"
@@ -35,7 +35,7 @@
               </h2>
               <p className="mt-5 text-base leading-relaxed text-muted-foreground">
                 Shree Padm Charitable Trust works directly with vulnerable children
-                and communities in Bhavnagar, Gujarat. Our focus is clear: to move
+                and families in Bhavnagar, Gujarat. Our focus is clear: to move
                 children away from begging and toward education, guidance and lasting
                 opportunity.
               </p>
