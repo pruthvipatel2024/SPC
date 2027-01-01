@@ -43,7 +43,10 @@ export function SiteFooter() {
               Working toward a Child Beggar-Free Bhavnagar by creating pathways to
               education, dignity and opportunity.
             </p>
-            <div className="mt-6 flex gap-3">
+            <p className="mt-3 text-xs font-medium tracking-wide text-primary-foreground/65">
+              Reg. No.: {org.regNo}
+            </p>
+            <div className="mt-5 flex gap-3">
               {socials.map((s) => {
                 const Icon = s.icon
                 return (
@@ -106,8 +109,24 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-14 flex flex-col gap-4 border-t border-primary-foreground/15 pt-6 text-sm text-primary-foreground/60 sm:flex-row sm:items-center sm:justify-between">
-          <div className="space-y-1">
-            <p>&copy; {new Date().getFullYear()} {org.name}. All rights reserved.</p>
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p>&copy; {new Date().getFullYear()} {org.name}. All rights reserved.</p>
+              <span className="hidden text-primary-foreground/30 sm:inline" aria-hidden="true">|</span>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs">
+                <Link href="/privacy-policy" className="transition-colors hover:text-primary-foreground">
+                  Privacy Policy
+                </Link>
+                <span aria-hidden="true">&middot;</span>
+                <Link href="/terms" className="transition-colors hover:text-primary-foreground">
+                  Terms &amp; Conditions
+                </Link>
+                <span aria-hidden="true">&middot;</span>
+                <Link href="/donation-policy" className="transition-colors hover:text-primary-foreground">
+                  Donation Policy
+                </Link>
+              </div>
+            </div>
             <p className="text-xs text-primary-foreground/60">
               Designed, Developed &amp; Maintain by{' '}
               <a

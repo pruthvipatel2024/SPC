@@ -80,9 +80,16 @@ type LocalStoreSchema = {
 
 const LOCAL_STORE_PATH = path.join(process.cwd(), '.data', 'store.json')
 
+let cachedSqlUrl: string | null = null
+let cachedSqlClient: ReturnType<typeof neon<false, false>> | null = null
+
 function getSql() {
-  const url = process.env.DATABASE_URL?.trim()
-  return url ? neon(url) : null
+  const url = process.env.DATABASE_URL?.trim() || null
+  if (!url) return null
+  if (cachedSqlClient && cachedSqlUrl === url) return cachedSqlClient
+  cachedSqlUrl = url
+  cachedSqlClient = neon(url)
+  return cachedSqlClient
 }
 
 export function getStorageStatus() {
@@ -102,67 +109,77 @@ export function getStorageStatus() {
 }
 
 let schemaInitialized = false
+let schemaInitPromise: Promise<void> | null = null
 
 async function ensurePostgresSchema() {
   if (schemaInitialized) return
+  if (schemaInitPromise) return schemaInitPromise
   const sql = getSql()
   if (!sql) return
 
-  await sql`
-    CREATE TABLE IF NOT EXISTS spc_content_state (
-      key TEXT PRIMARY KEY,
-      value JSONB NOT NULL,
-      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `
-  await sql`
-    CREATE TABLE IF NOT EXISTS spc_page_views (
-      id BIGSERIAL PRIMARY KEY,
-      path TEXT NOT NULL,
-      referrer TEXT NOT NULL DEFAULT '',
-      device TEXT NOT NULL DEFAULT 'Desktop',
-      visitor_hash TEXT NOT NULL DEFAULT '',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `
-  await sql`
-    CREATE INDEX IF NOT EXISTS idx_spc_page_views_created_at
-    ON spc_page_views (created_at DESC)
-  `
-  await sql`
-    CREATE TABLE IF NOT EXISTS spc_volunteers (
-      id BIGSERIAL PRIMARY KEY,
-      name TEXT NOT NULL,
-      phone TEXT NOT NULL,
-      email TEXT NOT NULL,
-      city TEXT NOT NULL DEFAULT '',
-      interest TEXT NOT NULL DEFAULT '',
-      availability TEXT NOT NULL DEFAULT '',
-      message TEXT NOT NULL DEFAULT '',
-      status TEXT NOT NULL DEFAULT 'New',
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-    )
-  `
-  await sql`
-    CREATE INDEX IF NOT EXISTS idx_spc_volunteers_created_at
-    ON spc_volunteers (created_at DESC)
-  `
-  await sql`
-    CREATE TABLE IF NOT EXISTS spc_admin_users (
-      id BIGSERIAL PRIMARY KEY,
-      email TEXT UNIQUE NOT NULL,
-      name TEXT NOT NULL DEFAULT 'Admin',
-      password_hash TEXT NOT NULL,
-      session_version INTEGER NOT NULL DEFAULT 1,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-      last_login_at TIMESTAMPTZ
-    )
-  `
-  await sql`
-    ALTER TABLE spc_admin_users
-    ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 1
-  `
-  schemaInitialized = true
+  schemaInitPromise = (async () => {
+    try {
+      await sql`
+        CREATE TABLE IF NOT EXISTS spc_content_state (
+          key TEXT PRIMARY KEY,
+          value JSONB NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await sql`
+        CREATE TABLE IF NOT EXISTS spc_page_views (
+          id BIGSERIAL PRIMARY KEY,
+          path TEXT NOT NULL,
+          referrer TEXT NOT NULL DEFAULT '',
+          device TEXT NOT NULL DEFAULT 'Desktop',
+          visitor_hash TEXT NOT NULL DEFAULT '',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_spc_page_views_created_at
+        ON spc_page_views (created_at DESC)
+      `
+      await sql`
+        CREATE TABLE IF NOT EXISTS spc_volunteers (
+          id BIGSERIAL PRIMARY KEY,
+          name TEXT NOT NULL,
+          phone TEXT NOT NULL,
+          email TEXT NOT NULL,
+          city TEXT NOT NULL DEFAULT '',
+          interest TEXT NOT NULL DEFAULT '',
+          availability TEXT NOT NULL DEFAULT '',
+          message TEXT NOT NULL DEFAULT '',
+          status TEXT NOT NULL DEFAULT 'New',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `
+      await sql`
+        CREATE INDEX IF NOT EXISTS idx_spc_volunteers_created_at
+        ON spc_volunteers (created_at DESC)
+      `
+      await sql`
+        CREATE TABLE IF NOT EXISTS spc_admin_users (
+          id BIGSERIAL PRIMARY KEY,
+          email TEXT UNIQUE NOT NULL,
+          name TEXT NOT NULL DEFAULT 'Admin',
+          password_hash TEXT NOT NULL,
+          session_version INTEGER NOT NULL DEFAULT 1,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          last_login_at TIMESTAMPTZ
+        )
+      `
+      await sql`
+        ALTER TABLE spc_admin_users
+        ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 1
+      `
+      schemaInitialized = true
+    } finally {
+      schemaInitPromise = null
+    }
+  })()
+
+  return schemaInitPromise
 }
 
 async function readLocalStore(): Promise<LocalStoreSchema> {
@@ -187,22 +204,92 @@ async function writeLocalStore(data: LocalStoreSchema): Promise<void> {
   await fs.writeFile(LOCAL_STORE_PATH, JSON.stringify(data, null, 2), 'utf8')
 }
 
-export async function getVideos(): Promise<VideoStory[]> {
-  const sql = getSql()
-  if (sql) {
-    try {
-      await ensurePostgresSchema()
-      const rows = await sql`SELECT value FROM spc_content_state WHERE key = 'videos' LIMIT 1`
-      if (rows.length > 0 && Array.isArray(rows[0].value)) {
-        return rows[0].value as VideoStory[]
-      }
-      return defaultVideoStories
-    } catch {
-      return defaultVideoStories
-    }
+export type PublicContentBundle = {
+  videos: VideoStory[]
+  gallery: GalleryImage[]
+  siteImages: SiteImages
+}
+
+const CONTENT_CACHE_TTL_MS = 60_000
+let contentCache: { data: PublicContentBundle; expiresAt: number } | null = null
+let contentInFlight: Promise<PublicContentBundle> | null = null
+
+export async function getPublicContent(): Promise<PublicContentBundle> {
+  const now = Date.now()
+  if (contentCache && contentCache.expiresAt > now) {
+    return contentCache.data
   }
-  const local = await readLocalStore()
-  return Array.isArray(local.videos) ? local.videos : defaultVideoStories
+  if (contentInFlight) {
+    return contentInFlight
+  }
+
+  contentInFlight = (async () => {
+    try {
+      const sql = getSql()
+      if (sql) {
+        try {
+          await ensurePostgresSchema()
+          const rows = await sql`
+            SELECT key, value
+            FROM spc_content_state
+            WHERE key IN ('videos', 'gallery', 'site_images')
+          `
+          let videos = defaultVideoStories
+          let gallery = defaultGalleryImages
+          let siteImages = defaultSiteImages
+
+          for (const row of rows) {
+            if (row.key === 'videos' && Array.isArray(row.value)) {
+              videos = row.value as VideoStory[]
+            } else if (row.key === 'gallery' && Array.isArray(row.value)) {
+              gallery = row.value as GalleryImage[]
+            } else if (
+              row.key === 'site_images' &&
+              row.value &&
+              typeof row.value === 'object'
+            ) {
+              const val = row.value as Partial<SiteImages>
+              siteImages = {
+                heroImage: val.heroImage || defaultSiteImages.heroImage,
+                aboutImage: val.aboutImage || defaultSiteImages.aboutImage,
+              }
+            }
+          }
+
+          const bundle: PublicContentBundle = { videos, gallery, siteImages }
+          contentCache = { data: bundle, expiresAt: Date.now() + CONTENT_CACHE_TTL_MS }
+          return bundle
+        } catch {
+          if (contentCache) return contentCache.data
+          return {
+            videos: defaultVideoStories,
+            gallery: defaultGalleryImages,
+            siteImages: defaultSiteImages,
+          }
+        }
+      }
+
+      const local = await readLocalStore()
+      const bundle: PublicContentBundle = {
+        videos: Array.isArray(local.videos) ? local.videos : defaultVideoStories,
+        gallery: Array.isArray(local.gallery) ? local.gallery : defaultGalleryImages,
+        siteImages: {
+          heroImage: local.siteImages?.heroImage || defaultSiteImages.heroImage,
+          aboutImage: local.siteImages?.aboutImage || defaultSiteImages.aboutImage,
+        },
+      }
+      contentCache = { data: bundle, expiresAt: Date.now() + CONTENT_CACHE_TTL_MS }
+      return bundle
+    } finally {
+      contentInFlight = null
+    }
+  })()
+
+  return contentInFlight
+}
+
+export async function getVideos(): Promise<VideoStory[]> {
+  return (await getPublicContent()).videos
 }
 
 export async function saveVideos(videos: VideoStory[]): Promise<VideoStory[]> {
@@ -215,30 +302,18 @@ export async function saveVideos(videos: VideoStory[]): Promise<VideoStory[]> {
       ON CONFLICT (key)
       DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
     `
+    contentCache = null
     return videos
   }
   const local = await readLocalStore()
   local.videos = videos
   await writeLocalStore(local)
+  contentCache = null
   return videos
 }
 
 export async function getGallery(): Promise<GalleryImage[]> {
-  const sql = getSql()
-  if (sql) {
-    try {
-      await ensurePostgresSchema()
-      const rows = await sql`SELECT value FROM spc_content_state WHERE key = 'gallery' LIMIT 1`
-      if (rows.length > 0 && Array.isArray(rows[0].value)) {
-        return rows[0].value as GalleryImage[]
-      }
-      return defaultGalleryImages
-    } catch {
-      return defaultGalleryImages
-    }
-  }
-  const local = await readLocalStore()
-  return Array.isArray(local.gallery) ? local.gallery : defaultGalleryImages
+  return (await getPublicContent()).gallery
 }
 
 export async function saveGallery(images: GalleryImage[]): Promise<GalleryImage[]> {
@@ -251,37 +326,18 @@ export async function saveGallery(images: GalleryImage[]): Promise<GalleryImage[
       ON CONFLICT (key)
       DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
     `
+    contentCache = null
     return images
   }
   const local = await readLocalStore()
   local.gallery = images
   await writeLocalStore(local)
+  contentCache = null
   return images
 }
 
 export async function getSiteImages(): Promise<SiteImages> {
-  const sql = getSql()
-  if (sql) {
-    try {
-      await ensurePostgresSchema()
-      const rows = await sql`SELECT value FROM spc_content_state WHERE key = 'site_images' LIMIT 1`
-      if (rows.length > 0 && rows[0].value && typeof rows[0].value === 'object') {
-        const val = rows[0].value as Partial<SiteImages>
-        return {
-          heroImage: val.heroImage || defaultSiteImages.heroImage,
-          aboutImage: val.aboutImage || defaultSiteImages.aboutImage,
-        }
-      }
-      return defaultSiteImages
-    } catch {
-      return defaultSiteImages
-    }
-  }
-  const local = await readLocalStore()
-  return {
-    heroImage: local.siteImages?.heroImage || defaultSiteImages.heroImage,
-    aboutImage: local.siteImages?.aboutImage || defaultSiteImages.aboutImage,
-  }
+  return (await getPublicContent()).siteImages
 }
 
 export async function saveSiteImages(images: SiteImages): Promise<SiteImages> {
@@ -298,11 +354,13 @@ export async function saveSiteImages(images: SiteImages): Promise<SiteImages> {
       ON CONFLICT (key)
       DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
     `
+    contentCache = null
     return sanitized
   }
   const local = await readLocalStore()
   local.siteImages = sanitized
   await writeLocalStore(local)
+  contentCache = null
   return sanitized
 }
 
@@ -317,6 +375,64 @@ function detectDevice(ua: string): 'Desktop' | 'Mobile' | 'Tablet' | 'Bot' {
 function hashVisitor(ip: string, ua: string, dateStr: string): string {
   return crypto.createHash('sha256').update(`${ip}|${ua}|${dateStr}`).digest('hex').slice(0, 16)
 }
+
+type PendingPageView = {
+  path: string
+  referrer: string
+  device: 'Desktop' | 'Mobile' | 'Tablet' | 'Bot'
+  visitorHash: string
+}
+
+const MAX_PENDING_PAGE_VIEWS = 2000
+const PAGE_VIEW_BATCH_SIZE = 100
+let pendingPageViews: PendingPageView[] = []
+let flushingPageViews = false
+
+async function flushPageViews(): Promise<void> {
+  if (flushingPageViews || pendingPageViews.length === 0) return
+  flushingPageViews = true
+  try {
+    while (pendingPageViews.length > 0) {
+      const batch = pendingPageViews.splice(0, PAGE_VIEW_BATCH_SIZE)
+      const sql = getSql()
+      if (sql) {
+        await ensurePostgresSchema()
+        await sql`
+          INSERT INTO spc_page_views (path, referrer, device, visitor_hash)
+          SELECT path, referrer, device, "visitorHash"
+          FROM jsonb_to_recordset(${JSON.stringify(batch)}::jsonb)
+            AS x(path TEXT, referrer TEXT, device TEXT, "visitorHash" TEXT)
+        `
+      } else {
+        const local = await readLocalStore()
+        const nowIso = new Date().toISOString()
+        for (const item of batch) {
+          local.pageViews.push({
+            id: crypto.randomUUID(),
+            path: item.path,
+            referrer: item.referrer,
+            device: item.device,
+            visitorHash: item.visitorHash,
+            createdAt: nowIso,
+          })
+        }
+        if (local.pageViews.length > 5000) {
+          local.pageViews = local.pageViews.slice(-5000)
+        }
+        await writeLocalStore(local)
+      }
+    }
+  } catch {
+    // Drop failed analytics batch silently rather than blocking or leaking memory
+  } finally {
+    flushingPageViews = false
+  }
+}
+
+const flushTimer = setInterval(() => {
+  void flushPageViews()
+}, 2000)
+flushTimer.unref?.()
 
 export async function recordPageView(input: {
   path: string
@@ -340,32 +456,48 @@ export async function recordPageView(input: {
     }
   }
 
-  const sql = getSql()
-  if (sql) {
-    await ensurePostgresSchema()
-    await sql`
-      INSERT INTO spc_page_views (path, referrer, device, visitor_hash)
-      VALUES (${cleanPath}, ${cleanReferrer}, ${device}, ${visitorHash})
-    `
+  if (pendingPageViews.length >= MAX_PENDING_PAGE_VIEWS) {
     return
   }
 
-  const local = await readLocalStore()
-  local.pageViews.push({
-    id: crypto.randomUUID(),
+  pendingPageViews.push({
     path: cleanPath,
     referrer: cleanReferrer,
     device,
     visitorHash,
-    createdAt: new Date().toISOString(),
   })
-  if (local.pageViews.length > 5000) {
-    local.pageViews = local.pageViews.slice(-5000)
+
+  if (pendingPageViews.length >= PAGE_VIEW_BATCH_SIZE) {
+    void flushPageViews()
   }
-  await writeLocalStore(local)
 }
 
+const STATS_CACHE_TTL_MS = 15_000
+let statsCache: { days: number; data: TrafficStats; expiresAt: number } | null = null
+let statsInFlight: Promise<TrafficStats> | null = null
+
 export async function getTrafficStats(days = 14): Promise<TrafficStats> {
+  const now = Date.now()
+  if (statsCache && statsCache.days === days && statsCache.expiresAt > now) {
+    return statsCache.data
+  }
+  if (statsInFlight) {
+    return statsInFlight
+  }
+
+  statsInFlight = computeTrafficStats(days)
+    .then((data) => {
+      statsCache = { days, data, expiresAt: Date.now() + STATS_CACHE_TTL_MS }
+      return data
+    })
+    .finally(() => {
+      statsInFlight = null
+    })
+
+  return statsInFlight
+}
+
+async function computeTrafficStats(days = 14): Promise<TrafficStats> {
   const now = new Date()
   const todayKey = now.toISOString().slice(0, 10)
   const d7 = new Date(now.getTime() - 7 * 86400000)

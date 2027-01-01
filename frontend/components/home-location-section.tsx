@@ -218,15 +218,15 @@ export function HomeLocationSection() {
                 )}
 
                 <div className="border-t border-border bg-background/95 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-1.5">
-                    <ShieldCheck className="h-4 w-4 text-primary" aria-hidden="true" />
-                    Official Registered Charitable Trust based in Bhavnagar
+                  <span className="flex items-start sm:items-center gap-1.5 leading-relaxed">
+                    <ShieldCheck className="mt-0.5 sm:mt-0 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>Official Registered Charitable Trust &middot; Reg. No.: {org.regNo}</span>
                   </span>
                   <a
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(org.mapQuery)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-semibold text-primary hover:underline inline-flex items-center gap-1"
+                    className="shrink-0 font-semibold text-primary hover:underline inline-flex items-center gap-1"
                   >
                     Get Directions
                     <ExternalLink className="h-3 w-3" aria-hidden="true" />

@@ -1,5 +1,6 @@
 import 'dotenv/config'
-import express, { type Request, type Response } from 'express'
+import crypto from 'node:crypto'
+import express, { type NextFunction, type Request, type Response } from 'express'
 import cors from 'cors'
 import cookieParser from 'cookie-parser'
 import multer from 'multer'
@@ -24,6 +25,7 @@ import {
   deleteVolunteer,
   getGallery,
   getPublicAdminUsers,
+  getPublicContent,
   getSiteImages,
   getStorageStatus,
   getTrafficStats,
@@ -43,6 +45,7 @@ const app = express()
 const port = Number(process.env.PORT || 4000)
 const allowedOrigin = process.env.FRONTEND_ORIGIN || 'http://localhost:3000'
 
+app.disable('x-powered-by')
 app.set('trust proxy', 1)
 
 // Lightweight keep-alive health check (before CORS/cookie/body middleware, no DB or external calls)
@@ -57,12 +60,98 @@ app.use(
   }),
 )
 app.use(cookieParser())
-app.use(express.json({ limit: '5mb' }))
+app.use(express.json({ limit: '512kb' }))
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 100 * 1024 * 1024 },
 })
+
+const MAX_RATE_LIMIT_ENTRIES = 10_000
+
+function createRateLimiter(options: {
+  windowMs: number
+  max: number
+  keyPrefix: string
+  message: string
+}) {
+  const hits = new Map<string, { count: number; resetAt: number }>()
+
+  const cleanup = setInterval(() => {
+    const now = Date.now()
+    for (const [k, v] of hits.entries()) {
+      if (v.resetAt <= now) hits.delete(k)
+    }
+  }, Math.min(options.windowMs, 60_000))
+  cleanup.unref?.()
+
+  return (req: Request, res: Response, next: NextFunction) => {
+    const now = Date.now()
+    const ip = getClientIp(req)
+    const key = `${options.keyPrefix}:${ip}`
+
+    if (hits.size >= MAX_RATE_LIMIT_ENTRIES && !hits.has(key)) {
+      for (const [k, v] of hits.entries()) {
+        if (v.resetAt <= now) hits.delete(k)
+      }
+      // If still full under a distributed flood, evict oldest entries
+      if (hits.size >= MAX_RATE_LIMIT_ENTRIES) {
+        const firstKey = hits.keys().next().value
+        if (firstKey) hits.delete(firstKey)
+      }
+    }
+
+    const existing = hits.get(key)
+    const entry =
+      existing && existing.resetAt > now ? existing : { count: 0, resetAt: now + options.windowMs }
+    entry.count += 1
+    hits.set(key, entry)
+
+    const remaining = Math.max(0, options.max - entry.count)
+    const resetSeconds = Math.max(1, Math.ceil((entry.resetAt - now) / 1000))
+    res.setHeader('RateLimit-Limit', String(options.max))
+    res.setHeader('RateLimit-Remaining', String(remaining))
+    res.setHeader('RateLimit-Reset', String(resetSeconds))
+
+    if (entry.count > options.max) {
+      res.setHeader('Retry-After', String(resetSeconds))
+      res.status(429).json({ error: options.message })
+      return
+    }
+
+    next()
+  }
+}
+
+const apiGeneralLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 180,
+  keyPrefix: 'api',
+  message: 'Too many requests. Please slow down and try again shortly.',
+})
+
+const contentLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 120,
+  keyPrefix: 'content',
+  message: 'Too many content requests. Please try again in a minute.',
+})
+
+const analyticsLimiter = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 60,
+  keyPrefix: 'analytics',
+  message: 'Analytics rate limit exceeded.',
+})
+
+const volunteerLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  keyPrefix: 'volunteer',
+  message: 'Too many volunteer submissions from this network. Please try again later.',
+})
+
+app.use('/api', apiGeneralLimiter)
 
 const MAX_ATTEMPTS = 5
 const WINDOW_MS = 15 * 60 * 1000
@@ -119,20 +208,37 @@ app.get('/', (_req, res) => {
 })
 
 app.get('/api/health', (_req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=10')
   res.json({ ok: true, service: 'spc-backend', storage: getStorageStatus() })
 })
 
-app.get('/api/content', async (_req, res) => {
-  const [videos, gallery, siteImages] = await Promise.all([
-    getVideos(),
-    getGallery(),
-    getSiteImages(),
-  ])
-  res.json({ videos, gallery, siteImages })
+let serializedContentCache: { json: string; etag: string; expiresAt: number } | null = null
+
+async function getSerializedPublicContent(): Promise<{ json: string; etag: string }> {
+  const now = Date.now()
+  if (serializedContentCache && serializedContentCache.expiresAt > now) {
+    return serializedContentCache
+  }
+  const content = await getPublicContent()
+  const json = JSON.stringify(content)
+  const etag = `"${crypto.createHash('sha1').update(json).digest('hex').slice(0, 16)}"`
+  serializedContentCache = { json, etag, expiresAt: now + 60_000 }
+  return serializedContentCache
+}
+
+app.get('/api/content', contentLimiter, async (req, res) => {
+  const cached = await getSerializedPublicContent()
+  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600')
+  res.setHeader('ETag', cached.etag)
+  if (req.headers['if-none-match'] === cached.etag) {
+    res.status(304).end()
+    return
+  }
+  res.type('application/json').send(cached.json)
 })
 
 // Public Analytics & Volunteers
-app.post('/api/analytics/track', async (req, res) => {
+app.post('/api/analytics/track', analyticsLimiter, async (req, res) => {
   try {
     // If an authenticated admin navigates back to the public website, end the admin session on the backend
     // and exclude the visit from website traffic analytics.
@@ -165,7 +271,7 @@ app.post('/api/analytics/track', async (req, res) => {
   }
 })
 
-app.post('/api/volunteers', async (req, res) => {
+app.post('/api/volunteers', volunteerLimiter, async (req, res) => {
   try {
     const body = req.body as {
       name?: string
@@ -335,6 +441,7 @@ app.put('/api/admin/videos', requireAdmin, async (req, res) => {
       return
     }
     const updated = await saveVideos(body.videos)
+    serializedContentCache = null
     res.json({ ok: true, videos: updated })
   } catch {
     res.status(500).json({ error: 'Failed to save videos.' })
@@ -349,6 +456,7 @@ app.put('/api/admin/gallery', requireAdmin, async (req, res) => {
       return
     }
     const updated = await saveGallery(body.gallery)
+    serializedContentCache = null
     res.json({ ok: true, gallery: updated })
   } catch {
     res.status(500).json({ error: 'Failed to save gallery.' })
@@ -363,6 +471,7 @@ app.put('/api/admin/site-images', requireAdmin, async (req, res) => {
       return
     }
     const updated = await saveSiteImages(body.siteImages)
+    serializedContentCache = null
     res.json({ ok: true, siteImages: updated })
   } catch {
     res.status(500).json({ error: 'Failed to save site images.' })
@@ -490,6 +599,8 @@ app.delete('/api/admin/users', requireAdmin, async (req, res) => {
   }
 })
 
-app.listen(port, () => {
+const server = app.listen(port, () => {
   console.log(`SPC Backend listening on http://127.0.0.1:${port}`)
 })
+server.keepAliveTimeout = 61000
+server.headersTimeout = 62000

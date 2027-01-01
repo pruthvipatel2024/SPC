@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     'Browse the authentic field gallery of Shree Padm Charitable Trust — capturing street interventions, educational sessions, field distribution, and children smiling.',
 }
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export default async function GalleryPage() {
   const { gallery: images } = await fetchPublicContent()

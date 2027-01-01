@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     'Learn about Shree Padm Charitable Trust (S.P.C. Seva Trust), our mission to build a Child Beggar-Free Bhavnagar, our founders, and our core values.',
 }
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export default async function AboutPage() {
   const { siteImages } = await fetchPublicContent()

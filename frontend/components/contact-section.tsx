@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { MapPin, Phone, Mail, MessageCircle, CheckCircle2 } from 'lucide-react'
+import { MapPin, Phone, Mail, MessageCircle, CheckCircle2, ShieldCheck } from 'lucide-react'
 import { InstagramIcon } from '@/components/social-icons'
 import { org, contactReasons } from '@/lib/content'
 import { Reveal } from '@/components/reveal'
@@ -48,6 +48,7 @@ export function ContactSection() {
 
   const details = [
     { icon: MapPin, label: 'Address', value: org.addressLines.join(', ') },
+    { icon: ShieldCheck, label: 'Trust Registration', value: `Trust Reg. No.: ${org.regNo}` },
     { icon: Phone, label: 'Phone', value: org.phone, href: `tel:${org.phone.replace(/\s/g, '')}` },
     { icon: Mail, label: 'Email', value: org.email, href: `mailto:${org.email}` },
     { icon: InstagramIcon, label: 'Instagram', value: org.instagramHandle, href: org.instagram },

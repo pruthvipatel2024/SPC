@@ -24,7 +24,10 @@ export async function fetchPublicContent(): Promise<{
   backendConnected: boolean
 }> {
   try {
-    const res = await fetch(`${BACKEND_URL}/api/content`, { cache: 'no-store' })
+    const res = await fetch(`${BACKEND_URL}/api/content`, {
+      next: { revalidate: 60 },
+      signal: AbortSignal.timeout(5000),
+    })
     if (!res.ok) throw new Error('Backend error')
     const data = (await res.json()) as {
       videos?: VideoStory[]

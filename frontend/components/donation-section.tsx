@@ -159,6 +159,10 @@ export function DonationSection() {
               </button>
             </div>
 
+            <p className="mt-3 text-center text-xs font-medium text-muted-foreground">
+              Registered Public Charitable Trust | Reg. No.: {org.regNo}
+            </p>
+
             {/* Direct Mobile UPI App Buttons */}
             <div className="mt-6">
               <p className="mb-3 flex items-center justify-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">

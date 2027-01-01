@@ -15,6 +15,7 @@ export const org = {
   name: 'Shree Padm Charitable Trust',
   shortName: 'S.P.C. Seva Trust',
   location: 'Bhavnagar, Gujarat',
+  regNo: 'E/3704 / Bhavnagar',
   mission: 'Building a Child Beggar-Free Bhavnagar.',
   tagline: 'Every child deserves a future beyond begging.',
   instagram: 'https://www.instagram.com/shree.padma.charitable.trust/',
@@ -298,8 +299,7 @@ export const transparencyCards = [
   },
   {
     title: 'Registration & Compliance',
-    body: 'Registration details and any applicable tax-benefit information will appear here once verified.',
-    pending: true,
+    body: 'Trust Reg. No.: E/3704 / Bhavnagar. Any applicable tax-benefit information will appear here once verified.',
   },
 ]
 

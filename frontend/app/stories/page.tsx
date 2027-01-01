@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     'Watch official video stories commending Shree Padm Charitable Trust by Collector IAS Manish Bansal, IG of Bhavnagar, and field outreach reports.',
 }
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export default async function StoriesPage() {
   const { videos: stories } = await fetchPublicContent()
